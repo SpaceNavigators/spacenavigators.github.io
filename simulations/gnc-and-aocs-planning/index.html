@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>GNC and AOCS planning | Space Navigators</title>
+<link href="../../assets/editorial/favicon.png" rel="icon" sizes="192x192" type="image/png"/>
+<link href="../../assets/editorial/theme.css" rel="stylesheet"/><link href="../../assets/editorial/site.css" rel="stylesheet"/><meta content="1" name="space-navigators-section"/><meta content="max-image-preview:large" name="robots"/><link href="https://spacenavigators.com/simulations/gnc-and-aocs-planning/" rel="canonical"/><meta content="Plan spacecraft GNC and AOCS work. Connect requirements, task dependencies, schedule risk, and verification evidence in one workbench." name="description"/><meta content="website" property="og:type"/><meta content="https://spacenavigators.com/simulations/gnc-and-aocs-planning/" property="og:url"/><meta content="Space Navigators" property="og:site_name"/><meta content="GNC and AOCS planning" property="og:title"/><meta content="Plan spacecraft GNC and AOCS work. Connect requirements, task dependencies, schedule risk, and verification evidence in one workbench." property="og:description"/><meta content="https://spacenavigators.com/assets/editorial/simulator-previews/orbitplan.webp" property="og:image"/><meta content="The example project Gantt chart showing spacecraft work packages, scheduled tasks, and milestones." property="og:image:alt"/><meta content="1115" property="og:image:width"/><meta content="605" property="og:image:height"/><meta content="summary_large_image" name="twitter:card"/><meta content="GNC and AOCS planning" name="twitter:title"/><meta content="Plan spacecraft GNC and AOCS work. Connect requirements, task dependencies, schedule risk, and verification evidence in one workbench." name="twitter:description"/><meta content="https://spacenavigators.com/assets/editorial/simulator-previews/orbitplan.webp" name="twitter:image"/><meta content="The example project Gantt chart showing spacecraft work packages, scheduled tasks, and milestones." name="twitter:image:alt"/><script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://spacenavigators.com/simulations/gnc-and-aocs-planning/", "name": "GNC and AOCS planning", "description": "Plan spacecraft GNC and AOCS work. Connect requirements, task dependencies, schedule risk, and verification evidence in one workbench.", "author": {"@type": "Person", "name": "Yajur Kumar", "@id": "https://spacenavigators.com/about-me/#yajur-kumar", "url": "https://spacenavigators.com/about-me/"}, "isPartOf": {"@id": "https://spacenavigators.com/#website"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Simulations and tools", "item": "https://spacenavigators.com/simulations/"}, {"@type": "ListItem", "position": 2, "name": "GNC and AOCS planning", "item": "https://spacenavigators.com/simulations/gnc-and-aocs-planning/"}]}]}</script></head>
+<body><a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header" id="top" tabindex="-1"><div class="frame header-inner">
+<a class="brand" href="../../"><img alt="Space Navigators" height="167" src="../../media/website/globeandaroundmini.PNG" width="601"/></a>
+<nav aria-label="Main navigation" class="site-nav" id="site-nav"><a href="../../">Home</a><a href="../../articles/">Articles</a><a class="section-active" href="../">Simulations</a><a href="../../about-me/">About</a><a href="../../resume/">Résumé</a></nav>
+<div class="header-actions">
+<a class="header-search" href="../../search.html"><span aria-hidden="true" class="search-icon"></span>Search</a>
+<button aria-controls="site-nav" aria-expanded="false" class="menu-toggle" hidden="" type="button">Menu</button>
+</div>
+</div></header><main id="main" tabindex="-1"><header class="sim-guide-hero"><div class="frame sim-guide-hero-inner sim-guide-hero-illustrated">
+<div class="sim-guide-intro">
+<nav aria-label="Breadcrumb" class="breadcrumbs"><a href="../">Simulations and tools</a></nav>
+<p class="eyebrow">Dynamics and engineering tools</p>
+<h1>GNC and AOCS planning</h1>
+<p class="sim-guide-deck">Plan a spacecraft subsystem’s requirements, work packages, dependencies, risks, and verification. Use the workbench to see how engineering changes affect the schedule and the evidence needed for review.</p>
+<a class="button button--solid sim-launch" href="../../Simulators/OrbitPlan_GNC_AOCS_Advanced_Analytics.html">Open tool</a>
+</div><figure class="sim-guide-preview"><img alt="The example project Gantt chart showing spacecraft work packages, scheduled tasks, and milestones." decoding="async" height="605" src="../../assets/editorial/simulator-previews/orbitplan.webp" width="1115"/></figure>
+</div></header>
+<dialog aria-labelledby="sim-launch-status" class="sim-launch-screen" id="sim-launch-screen">
+<div class="sim-launch-card">
+<img alt="Space Navigators" height="167" src="../../media/website/globeandaroundmini.PNG" width="601"/>
+<p id="sim-launch-status">Opening tool…</p>
+</div>
+</dialog>
+<div class="frame sim-guide-layout">
+<div class="sim-guide-body">
+<section aria-labelledby="model-heading" class="sim-guide-model">
+<h2 id="model-heading">How the tool works</h2><div><h3>Requirements and verification evidence</h3><p>A pointing or navigation requirement needs a measurable criterion and a way to verify it. Linking the requirement to planned analysis or testing makes the evidence needed at a milestone visible.</p></div><div><h3>Dependencies and schedule risk</h3><p>Dependencies determine when work can start. Delaying a task on the critical path can move the completion date, while a task with float may absorb delay before it affects the milestone.</p></div><div><h3>Baseline versus forecast</h3><p>A baseline records the agreed schedule. The forecast changes with current dates, remaining effort, and the input dependencies. Comparing them makes it possible to trace a milestone change to its driving tasks.</p></div>
+</section>
+<section aria-labelledby="experiment-heading" class="sim-guide-steps">
+<h2 id="experiment-heading">Try the tool</h2><ol><li>Open a workspace and trace an example requirement to the planned verification activity.</li><li>Look at the schedule and identify a dependency between a design activity and its verification.</li><li>Change the duration of a task on that chain and compare the resulting critical path and milestone dates.</li></ol>
+<div class="sim-guide-observation"><h3>What to watch</h3><p>Track both schedule impact and verification coverage. Completing a task and closing the requirement it supports are different milestones.</p></div>
+<div class="sim-guide-followup"><h3>Compare another case</h3><p>Set the project’s Status date and run two scheduling comparisons with the same delay, first on a critical task and then on a task with float. Compare milestone dates and affected requirements. The tool saves each project’s status date separately.</p></div>
+</section>
+<section aria-labelledby="readout-heading" class="sim-guide-readouts">
+<h2 id="readout-heading">Read the results</h2><dl><div><dt>Critical path and float</dt><dd>Check which chain drives the finish date and how much timing margin exists on other tasks.</dd></div><div><dt>Milestone variance</dt><dd>Compare each forecast milestone with its baseline date and trace changes through its dependency chain.</dd></div><div><dt>Verification coverage</dt><dd>Follow open requirements to their verification method, status, and evidence. Work item status alone measures a different part of readiness.</dd></div></dl>
+</section>
+</div>
+<aside aria-label="Scope and references" class="sim-guide-sidebar">
+<section><h2>Scope</h2><p>This workbench models engineering plans, dependencies, and evidence. Its outputs reflect the entered schedule and risk assumptions.</p></section>
+<section><h2>Further reading</h2><ul><li><a href="../../inside-the-machines-that-test-satellites-before-they-fly/">Spacecraft test benches and verification</a></li><li><a href="https://www.nasa.gov/reference/system-engineering-handbook-appendix/">NASA Systems Engineering Handbook verification matrix</a></li></ul></section>
+</aside>
+</div></main><footer class="site-footer" id="site-footer">
+<div class="frame footer-main">
+<div class="footer-intro">
+<a class="brand" href="../../"><img alt="Space Navigators" height="167" src="../../media/website/globeandaroundmini.PNG" width="601"/></a>
+<p class="footer-title">Spacecraft engineering</p>
+<p class="footer-description">Technical articles and interactive models by Yajur Kumar, covering spacecraft guidance, navigation, control, and orbital mechanics.</p>
+</div>
+<nav aria-label="Footer navigation" class="footer-nav">
+<div><h2>Explore</h2><ul>
+<li><a href="../../articles/">Article archive</a></li>
+<li><a href="../">Simulations and tools</a></li>
+<li><a href="../../tags/index.html">Browse all topics</a></li>
+<li><a href="../../search.html">Search articles</a></li>
+</ul></div>
+<div><h2>Author</h2><ul>
+<li><a href="../../about-me/">About Yajur Kumar</a></li>
+<li><a href="../../resume/">Résumé and publications</a></li>
+<li><a href="https://www.linkedin.com/company/93378143">Space Navigators on LinkedIn</a></li>
+</ul></div>
+</nav>
+</div>
+<div class="frame footer-base">
+<small>© 2026 Space Navigators</small>
+<div class="footer-utilities"><a href="../../feed.xml">RSS feed</a></div>
+<a class="footer-top" href="#top">Back to top <span aria-hidden="true">↑</span></a>
+</div>
+</footer><script defer="" src="../../assets/editorial/site.js"></script></body></html>

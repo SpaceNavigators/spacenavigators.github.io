@@ -2,20 +2,909 @@
 <feed xmlns="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">
     <title>Space Navigators</title>
     <link href="https://spacenavigators.com/feed.xml" rel="self" />
-    <link href="https://spacenavigators.com" />
-    <updated>2026-07-03T19:02:55+02:00</updated>
+    <link href="https://spacenavigators.com/" />
+    <updated>2026-09-20T22:41:46+02:00</updated>
     <author>
         <name>Yajur Kumar</name>
     </author>
-    <id>https://spacenavigators.com</id>
+    <id>https://spacenavigators.com/</id>
 
+    <entry>
+        <title>Inside the Machines That Test Satellites Before They Fly</title>
+        <author>
+            <name>Yajur Kumar</name>
+        </author>
+        <link href="https://spacenavigators.com/inside-the-machines-that-test-satellites-before-they-fly/index.html"/>
+        <id>https://spacenavigators.com/inside-the-machines-that-test-satellites-before-they-fly/index.html</id>
+
+        <updated>2026-09-20T21:11:04+02:00</updated>
+            <summary type="html">
+                <![CDATA[
+                    A spacecraft can spend years being designed, assembled, and verified, yet one of the most dangerous moments in its development may be the first time its flight software encounters something it has never seen before. In orbit, there is no engineer who can physically unplug&hellip;
+                ]]>
+            </summary>
+        <content type="html">
+            <![CDATA[
+                <p>A spacecraft can spend years being designed, assembled, and verified, yet one of the most dangerous moments in its development may be the first time its flight software encounters something it has never seen before.</p><ul>
+<li>A gyro reports a bias that was not expected.</li>
+<li>A reaction wheel saturates.</li>
+<li>A star tracker loses lock.</li>
+<li>A CAN, SpaceWire, or MIL-STD-1553 message arrives late.</li>
+<li>A navigation solution becomes temporarily invalid.</li>
+<li>The spacecraft enters safe mode while an attitude controller is simultaneously trying to recover it.</li>
+</ul>
+<p>In orbit, there is no engineer who can physically unplug a sensor and inspect the wiring. That is why spacecraft are subjected to an extraordinary collection of machines on Earth whose purpose is to make the spacecraft experience its future life before launch.</p><p>These machines are generally called <strong>test benches, simulators, EGSE, SCOEs, sensor stimulators, Hardware-in-the-Loop systems, or dynamic test facilities</strong>. Collectively, they form the laboratory in which flight hardware and flight software are forced to interact with an artificial universe.</p><p>The important idea is this: <strong>The spacecraft does not need to be physically in space for its electronics to believe that it is.</strong></p><p>This article examines the machines that make that illusion possible.</p><h3 id="1-what-is-actually-in-the-loop">1. What Is Actually “In the Loop”?</h3>
+<p>Consider a spacecraft attitude-control system. A simplified closed-loop model can be written as:</p><p>$\mathbf{x}_{k+1}=f(\mathbf{x}_k,\mathbf{u}_k,\mathbf{d}_k)$</p><p>where $\mathbf{x}$ is the spacecraft state, $\mathbf{u}$ is the commanded actuator input, and $\mathbf{d}$ represents disturbances.</p><p>The attitude dynamics might be propagated by a real-time simulation:</p><p>$\dot{\boldsymbol{\omega}}=J^{-1}\left[\boldsymbol{\tau}*{ctrl}+\boldsymbol{\tau}*{dist}-\boldsymbol{\omega}\times J\boldsymbol{\omega}\right]$</p><p>while the attitude quaternion evolves according to:</p><p>$\dot{\mathbf q}=\frac{1}{2}\Omega(\boldsymbol{\omega})\mathbf q$</p><p>The simulator then generates what the spacecraft <em>should</em> measure.
+For a gyroscope:</p><p>$\boldsymbol{\omega}_{meas}=\boldsymbol{\omega}+\mathbf b_g+\mathbf n_g$</p><p>For a star tracker:</p><p>$\mathbf y_{ST}=h_{ST}(\mathbf q,\mathbf q_{ref})+\mathbf n_{ST}$</p><p>Those artificial measurements are fed to the <strong>real flight computer</strong>.</p><p>The flight computer executes the actual flight software. It computes actuator commands.Those commands return to the simulator.The simulator applies the actuator model and propagates the spacecraft. And the cycle repeats.
+The fundamental HIL loop is therefore:</p><pre><code class="language-text">┌────────────────────────┐
+│ Spacecraft Simulation  │
+│                        │
+│ Dynamics               │
+│ Environment            │
+│ Sensor Models          │
+└───────────┬────────────┘
+            │
+            ▼
+┌────────────────────────┐
+│ Sensor Stimulation     │
+└───────────┬────────────┘
+            │
+            ▼
+┌────────────────────────┐
+│ Real Flight Hardware   │
+│                        │
+│ OBC + Flight Software  │
+└───────────┬────────────┘
+            │
+            │ Actuator Commands
+            ▼
+┌────────────────────────┐
+│ Actuator Interface     │
+└───────────┬────────────┘
+            │
+            └──────────────► Spacecraft Simulation
+</code></pre>
+<p>The critical difference from ordinary simulation is that part of the system has been replaced by <strong>physical hardware</strong>.</p><h3 id="2-the-hil-test-pyramid">2. The HIL Test Pyramid</h3>
+<p>Satellite verification is not performed using one gigantic HIL machine.</p><p>Instead, engineers progressively replace simulated components with real components.</p><p>A useful abstraction is:</p><pre><code class="language-text">                         FULL SPACECRAFT
+                              │
+                       System HIL / SVF
+                              │
+                 ┌────────────┴────────────┐
+                 │                         │
+            Real avionics             Real sensors
+                 │                         │
+             Real OBC                Sensor stimulators
+                 │                         │
+             Real GNC SW             Actuator interfaces
+                 │                         │
+                 └────────────┬────────────┘
+                              │
+                         Dynamic HIL
+                              │
+                     Real-time simulator
+                              │
+                       Processor-in-loop
+                              │
+                         Software-in-loop
+                              │
+                       Model-in-the-loop
+</code></pre>
+<p>The philosophy is simple: <strong>Start with mathematics. End with hardware.</strong></p><p>The progression might be:</p><pre><code class="language-text">MIL
+ │
+ ▼
+SIL
+ │
+ ▼
+PIL
+ │
+ ▼
+HIL
+ │
+ ▼
+Dynamic HIL
+ │
+ ▼
+System Test
+ │
+ ▼
+Flight
+</code></pre>
+<p>Each step removes another layer of abstraction.</p><h3 id="3-the-real-time-simulation-machine">3. The Real-Time Simulation Machine</h3>
+<p>At the center of most HIL laboratories is the <strong>real-time simulator</strong>.</p><p>It is effectively a computer whose primary job is not to solve the most complicated equations possible, but to solve the required equations <strong>before their deadlines</strong>.</p><p>Suppose the spacecraft model must execute at:</p><p>$T_s = 1~\mathrm{ms}$</p><p>Then every real-time cycle must complete within approximately:</p><p>$T_{compute} &lt; 1~\mathrm{ms}$</p><p>A simplified timing sequence is:</p><pre><code class="language-text">Time ──────────────────────────────────────────────►
+
+│&lt;--------------- 1 ms ----------------&gt;│
+
+┌──────────┐
+│ Read I/O │
+└────┬─────┘
+     ▼
+┌──────────────┐
+│ Propagate    │
+│ Dynamics     │
+└────┬─────────┘
+     ▼
+┌──────────────┐
+│ Environment  │
+│ Models       │
+└────┬─────────┘
+     ▼
+┌──────────────┐
+│ Generate     │
+│ Sensor Data  │
+└────┬─────────┘
+     ▼
+┌──────────────┐
+│ Write I/O    │
+└──────────────┘
+</code></pre>
+<p>A desktop simulation can occasionally take 1.7 ms to calculate a 1 ms simulation step and nobody cares.</p><p>A HIL simulator cannot.</p><p>If the deadline is missed, the artificial universe stops behaving like a real spacecraft.</p><p>Modern laboratories therefore use:</p><ul>
+<li>deterministic real-time processors,</li>
+<li>FPGA-based I/O,</li>
+<li>high-speed ADC/DAC interfaces,</li>
+<li>digital I/O,</li>
+<li>serial buses,</li>
+<li>hardware timestamping,</li>
+<li>synchronized clocks.</li>
+</ul>
+<p>The simulator is therefore not simply a powerful computer.</p><p>It is a <strong>deterministic time machine</strong>.</p><h3 id="4-the-spacecraft-dynamics-simulator">4. The Spacecraft Dynamics Simulator</h3>
+<p>The first major machine is the <strong>spacecraft dynamics engine</strong>.</p><p>It may simulate both translational and rotational spacecraft dynamics.</p><h4 id="41-translational-dynamics">4.1 Translational Dynamics</h4>
+<p>The basic orbital equations are:</p><p>$\dot{\mathbf r} = \mathbf v$</p><p>$\dot{\mathbf v}=-\frac{\mu}{r^3}\mathbf r+\mathbf a_{pert}+\frac{\mathbf F}{m}$</p><p>Depending on mission requirements, the model may include:</p><ul>
+<li>Earth’s gravity field,</li>
+<li>third-body gravity,</li>
+<li>atmospheric drag,</li>
+<li>solar radiation pressure,</li>
+<li>eclipses,</li>
+<li>magnetic field,</li>
+<li>aerodynamic forces,</li>
+<li>thrust,</li>
+<li>orbital perturbations,</li>
+<li>tether forces,</li>
+<li>docking/contact dynamics,</li>
+<li>plume effects.</li>
+</ul>
+<h4 id="42-rotational-dynamics">4.2 Rotational Dynamics</h4>
+<p>The spacecraft rotational equations are:</p><p>$J\dot{\boldsymbol{\omega}}+\boldsymbol{\omega}\times J\boldsymbol{\omega}=
+\boldsymbol{\tau}*{ext}+\boldsymbol{\tau}*{ctrl}$</p><p>For a reaction-wheel-controlled spacecraft:</p><p>$J\dot{\boldsymbol{\omega}}+\boldsymbol{\omega}\times J\boldsymbol{\omega}=\boldsymbol{\tau}_{ext}+\boldsymbol{\tau}_{rw}$</p><p>For a thruster:</p><p>$\boldsymbol{\tau}_{thr}=\mathbf r_{thr}\times\mathbf F_{thr}$</p><p>The simulation therefore determines the “true” spacecraft state.</p><p>But the real flight computer never receives that true state.</p><p>It receives <strong>sensor measurements</strong>.</p><p>That distinction is fundamental.</p><h3 id="5-sensor-stimulator-machines">5. Sensor Stimulator Machines</h3>
+<p>One of the most interesting categories of spacecraft test equipment is the <strong>sensor stimulator</strong>.</p><p>Instead of simply telling the flight computer: “The spacecraft is at attitude $\mathbf q$.”</p><p>the test machine attempts to make the actual sensor behave as if it were observing that attitude.</p><p>Different sensors require radically different stimulation methods.</p><h3 id="6-gyroscope-and-imu-stimulation">6. Gyroscope and IMU Stimulation</h3>
+<p>For an IMU, the simulator might calculate:</p><p>$\boldsymbol{\omega}_{meas}=\boldsymbol{\omega}_{true}+\mathbf b+\mathbf n$</p><p>and generate the corresponding electrical or digital signals.</p><p>For a sophisticated IMU test bench, the actual sensor may instead be mounted on a motion table.</p><p>The simulator commands the table:</p><p>$
+\theta_{table}(t)
+\rightarrow
+\text{Real Sensor}
+\rightarrow
+\text{Measured Attitude Rate}
+$</p><p>This creates another feedback loop:</p><pre><code class="language-text">Real-Time Spacecraft Simulation
+              │
+              ▼
+       Motion Command
+              │
+              ▼
+        Motion Table
+              │
+              ▼
+       Real IMU / Gyro
+              │
+              ▼
+         Measurements
+              │
+              ▼
+       Flight Computer
+</code></pre>
+<p>Now the dynamics, actuator, and sensor are no longer entirely mathematical.</p><h3 id="7-the-air-bearing-satellite">7. The Air-Bearing Satellite</h3>
+<p>For spacecraft attitude-control testing, one of the most visually impressive HIL machines is the <strong>air-bearing table</strong>.</p><p>The spacecraft or spacecraft mock-up is placed on an air-bearing surface.</p><p>Compressed air creates a very low-friction interface.</p><p>The spacecraft can then rotate almost freely around one or more axes.</p><p>The laboratory effectively creates a tiny patch of “space” inside a building.</p><p>A simplified arrangement looks like:</p><pre><code class="language-text">              Star Tracker
+                   │
+                   ▼
+          ┌────────────────┐
+          │                │
+          │   Spacecraft   │
+          │    Mock-up     │
+          │                │
+          └───────┬────────┘
+                  │
+             Air Bearing
+                  │
+══════════════════════════════
+       Low-Friction Table
+══════════════════════════════
+</code></pre>
+<p>The real reaction wheels or control moment gyros operate on the physical spacecraft.</p><p>The measured attitude returns to the controller.</p><p>The controller commands the wheels.</p><p>The wheels generate real torque.</p><p>The spacecraft physically rotates.</p><p>That is no longer merely software HIL.</p><p>It is <strong>dynamic physical HIL</strong>.</p><h3 id="8-six-degree-of-freedom-motion-machines">8. Six-Degree-of-Freedom Motion Machines</h3>
+<p>Some laboratories take the concept further.</p><p>Instead of allowing only attitude motion, a mechanical platform can reproduce multiple degrees of freedom.</p><p>A 6-DOF platform can generate:</p><p>$[x,y,z,\phi,\theta,\psi]$</p><p>These systems can be used for:</p><ul>
+<li>launch vehicle guidance,</li>
+<li>spacecraft proximity operations,</li>
+<li>docking,</li>
+<li>planetary landing,</li>
+<li>navigation,</li>
+<li>autonomous GNC.</li>
+</ul>
+<p>A simplified configuration is:</p><pre><code class="language-text">                 Target Vehicle
+                       ▲
+                       │
+                 Relative Motion
+                       │
+                       ▼
+                 Chaser Vehicle
+                       │
+                       ▼
+                Real GNC Hardware
+                       │
+                       ▼
+                Motion Platform
+                       │
+                       ▼
+                Dynamic Simulator
+</code></pre>
+<p>For rendezvous and docking, the geometry becomes particularly interesting.</p><p>The simulator computes relative motion while the real GNC system sees sensor measurements corresponding to that motion.</p><h3 id="9-the-helmholtz-cage">9. The Helmholtz Cage</h3>
+<p>An attitude-control laboratory has another problem.</p><p>A spacecraft’s magnetometer measures Earth’s magnetic field.</p><p>You cannot simply tell a real magnetometer:</p><p>$
+\mathbf B =
+\begin{bmatrix}
+20,\
+-5,\
+42
+\end{bmatrix}
+\mu T
+$</p><p>You need to create the magnetic field physically.</p><p>Enter the <strong>Helmholtz cage</strong>.</p><p>It consists of electromagnetic coils arranged to produce a controlled magnetic field.</p><p>Conceptually:</p><pre><code class="language-text">       Electromagnetic Coil
+      ┌────────────────────┐
+      │                    │
+      │      SPACECRAFT    │
+      │          ●         │
+      │                    │
+      └────────────────────┘
+       Electromagnetic Coil
+</code></pre>
+<p>The simulator calculates:</p><p>$\mathbf B_{ECEF}(\mathbf r,t)$</p><p>and transforms it into the spacecraft body frame:</p><p>$\mathbf B_B=C_{B/I}\mathbf B_I$</p><p>The Helmholtz cage then attempts to generate:</p><p>$\mathbf B_{physical} \approx \mathbf B_B $</p><p>The magnetometer measures the physical field.</p><p>The flight computer receives the actual measurement.</p><p>Now the magnetic-control loop can be tested end-to-end.</p><h3 id="10-the-solar-simulator">10. The Solar Simulator</h3>
+<p>Sun sensors present another fascinating problem.</p><p>You cannot conveniently move the Sun around a laboratory.</p><p>So engineers build an artificial one.</p><p>A solar simulator can generate controlled illumination from a known direction and intensity.</p><p>The system can test:</p><ul>
+<li>coarse sun sensors,</li>
+<li>fine sun sensors,</li>
+<li>sun acquisition algorithms,</li>
+<li>optical navigation,</li>
+<li>solar-array illumination,</li>
+<li>eclipse transitions.</li>
+</ul>
+<p>The simulated Sun vector is:</p><p>$\mathbf s_B=C_{B/I}\mathbf s_I$</p><p>The laboratory then physically generates the optical stimulus.</p><p>This allows an algorithm such as:</p><p>$\mathbf q_{BD}=\text{AttitudeDetermination}(\mathbf s_B,\mathbf B_B,\ldots)$</p><p>to operate using actual sensor electronics rather than ideal mathematical measurements.</p><h3 id="11-star-tracker-simulators">11. Star Tracker Simulators</h3>
+<p>Star trackers are particularly difficult to test purely with software.</p><p>The sensor is an optical instrument.</p><p>Therefore, the test machine must reproduce an optical scene.</p><p>A star-field simulator can generate a synthetic sky:</p><pre><code class="language-text">       *       .       *
+           *       *
+    .                *
+          *      .
+                *
+              SAT
+               ▲
+               │
+         Star Tracker
+</code></pre>
+<p>The simulator knows the spacecraft attitude and generates the corresponding star field.</p><p>The star tracker then performs its actual:</p><ol>
+<li>Image acquisition</li>
+<li>Centroiding</li>
+<li>Pattern recognition</li>
+<li>Catalog matching</li>
+<li>Attitude determination</li>
+</ol>
+<p>The resulting quaternion is returned to the spacecraft controller.</p><p>This is much more valuable than simply feeding the controller an ideal quaternion because it exposes:</p><ul>
+<li>centroid errors,</li>
+<li>false stars,</li>
+<li>blinding,</li>
+<li>lost tracking,</li>
+<li>optical noise,</li>
+<li>processing delays,</li>
+<li>field-of-view effects,</li>
+<li>catalog edge cases.</li>
+</ul>
+<h3 id="12-gnss-hardware-in-the-loop">12. GNSS Hardware-in-the-Loop</h3>
+<p>GNSS testing deserves its own category.</p><p>A GNSS simulator can generate RF signals corresponding to satellites in orbit.</p><p>The scenario engine knows:</p><p>$\mathbf r_{receiver}(t)$</p><p>and:</p><p>$\mathbf r_{SV_i}(t)$</p><p>It computes the expected pseudorange:</p><p>$\rho_i=\left|\mathbf r_{SV_i}-\mathbf r_{receiver}\right|+c(\delta t_r-\delta t_{SV})+I_i+T_i+\epsilon_i$</p><p>The RF simulator then generates the corresponding signals.</p><p>A real spacecraft GNSS receiver processes those signals.</p><p>Its navigation solution returns to the HIL environment.</p><p>The important point is that the GNSS receiver is not being handed a simulated position.</p><p>It is being given the <strong>RF environment from which it must determine its own position</strong>.</p><p>That is a much more demanding test.</p><h3 id="13-rf-and-communications-test-machines">13. RF and Communications Test Machines</h3>
+<p>A spacecraft is also a radio.</p><p>Communication test equipment therefore becomes another part of the HIL ecosystem.</p><p>Typical equipment includes:</p><ul>
+<li>RF signal generators,</li>
+<li>spectrum analyzers,</li>
+<li>channel emulators,</li>
+<li>attenuators,</li>
+<li>power meters,</li>
+<li>bit-error-rate testers,</li>
+<li>protocol analyzers.</li>
+</ul>
+<p>A communication HIL setup may emulate:</p><p>$
+\text{Spacecraft}
+\rightarrow
+\text{RF Channel}
+\rightarrow
+\text{Ground Station}
+$</p><p>while injecting:</p><ul>
+<li>Doppler,</li>
+<li>attenuation,</li>
+<li>noise,</li>
+<li>delay,</li>
+<li>packet loss,</li>
+<li>bit errors,</li>
+<li>interference.</li>
+</ul>
+<p>The system can therefore test whether the flight software behaves correctly when the communications link deteriorates.</p><h3 id="14-the-spacecraft-data-bus-test-bench">14. The Spacecraft Data-Bus Test Bench</h3>
+<p>Not every failure is caused by orbital mechanics.</p><p>Sometimes a spacecraft fails because two pieces of electronics disagree about a message.</p><p>This is why dedicated bus test benches exist.</p><p>Common spacecraft interfaces include:</p><ul>
+<li>MIL-STD-1553,</li>
+<li>SpaceWire,</li>
+<li>CAN,</li>
+<li>RS-422,</li>
+<li>Ethernet,</li>
+<li>TTEthernet,</li>
+<li>proprietary serial interfaces.</li>
+</ul>
+<p>A bus test machine can emulate dozens of spacecraft units.</p><p>For example:</p><pre><code class="language-text">                  ┌──────────────┐
+                  │   Real OBC   │
+                  └──────┬───────┘
+                         │
+                  SpaceWire / 1553
+                         │
+           ┌─────────────┼─────────────┐
+           ▼             ▼             ▼
+         IMU           EPS           ADCS
+      Emulator       Emulator       Emulator
+</code></pre>
+<p>The test bench can deliberately generate pathological conditions.</p><p>For example:</p><pre><code class="language-text">Normal:
+OBC → Sensor → 1 ms response
+
+Injected:
+OBC → Sensor → timeout
+
+Injected:
+OBC → Sensor → corrupted word
+
+Injected:
+OBC → Sensor → invalid status
+
+Injected:
+OBC → Sensor → delayed response
+</code></pre>
+<p>The objective is not merely to prove that the nominal system works.</p><p>It is to discover how the spacecraft behaves when reality becomes ugly.</p><h3 id="15-the-egse--scoe-machine">15. The EGSE / SCOE Machine</h3>
+<p>At spacecraft system level, the laboratory begins to resemble a miniature mission-control room.</p><p>This is where <strong>EGSE</strong>, or Electrical Ground Support Equipment, becomes important.</p><p>An EGSE environment may provide:</p><ul>
+<li>spacecraft power,</li>
+<li>command generation,</li>
+<li>telemetry acquisition,</li>
+<li>bus communication,</li>
+<li>configuration,</li>
+<li>monitoring,</li>
+<li>data logging,</li>
+<li>time synchronization,</li>
+<li>test sequencing,</li>
+<li>fault injection.</li>
+</ul>
+<p>A <strong>SCOE</strong>, or Special Check-Out Equipment, is generally dedicated to a particular spacecraft subsystem or equipment function.</p><p>A typical setup might look like:</p><pre><code class="language-text">                    TEST OPERATOR
+                         │
+                         ▼
+                ┌─────────────────┐
+                │ Test Automation │
+                │ &amp; Sequencer     │
+                └────────┬────────┘
+                         │
+          ┌──────────────┼──────────────┐
+          ▼              ▼              ▼
+      Telemetry       Commands        Logging
+          │              │              │
+          └──────────────┼──────────────┘
+                         ▼
+                  SPACECRAFT EGSE
+                         │
+                         ▼
+                ┌─────────────────┐
+                │ Flight Hardware │
+                └─────────────────┘
+</code></pre>
+<p>The EGSE is effectively the spacecraft’s laboratory interface.</p><h3 id="16-processor-in-the-loop">16. Processor-in-the-Loop</h3>
+<p>There is another important stage between pure simulation and complete HIL:</p><p><strong>Processor-in-the-Loop, or PIL.</strong></p><p>Here, the actual processor architecture executes the software.</p><p>The spacecraft dynamics may remain simulated.</p><p>For example:</p><pre><code class="language-text">Host Computer
+     │
+     │ Simulated Sensors
+     ▼
+┌────────────────────┐
+│ Real Flight        │
+│ Processor          │
+│                    │
+│ Flight Software    │
+└─────────┬──────────┘
+          │
+          │ Real Control Output
+          ▼
+    Simulated Actuators
+          │
+          ▼
+    Spacecraft Model
+</code></pre>
+<p>PIL is particularly valuable for detecting differences between:</p><pre><code class="language-text">MATLAB / Python execution
+            vs.
+Actual Flight Processor
+</code></pre>
+<p>Potential issues include:</p><ul>
+<li>numerical precision,</li>
+<li>overflow,</li>
+<li>execution time,</li>
+<li>compiler behavior,</li>
+<li>fixed-point effects,</li>
+<li>processor-specific instructions,</li>
+<li>memory limitations,</li>
+<li>task scheduling.</li>
+</ul>
+<h3 id="17-the-flight-software-simulator">17. The Flight Software Simulator</h3>
+<p>Sometimes even the physical processor is unavailable.</p><p>An alternative is to execute the actual flight binary on a processor emulator.</p><p>The architecture becomes:</p><pre><code class="language-text">Flight Algorithm
+       │
+       ▼
+Flight Software
+       │
+       ▼
+Compiled Binary
+       │
+       ▼
+Processor Emulator
+       │
+       ▼
+Simulated Spacecraft
+</code></pre>
+<p>This can allow the same flight software to be exercised long before the final flight computer is available.</p><p>It is particularly useful during early development when flight hardware may be expensive, scarce, or still under design.</p><h3 id="18-the-full-dynamic-hil-machine">18. The Full Dynamic HIL Machine</h3>
+<p>Now combine everything.</p><p>Imagine a satellite ADCS test bench containing:</p><ul>
+<li>real OBC,</li>
+<li>real flight software,</li>
+<li>real IMU,</li>
+<li>real star tracker,</li>
+<li>real magnetometer,</li>
+<li>real reaction wheels,</li>
+<li>real power electronics,</li>
+<li>real communication interfaces,</li>
+<li>real avionics buses,</li>
+<li>real-time orbital dynamics,</li>
+<li>magnetic-field simulator,</li>
+<li>optical sky simulator,</li>
+<li>GNSS simulator,</li>
+<li>actuator models,</li>
+<li>environmental models,</li>
+<li>automated test sequencing.</li>
+</ul>
+<p>The architecture might look like:</p><pre><code class="language-text">                    REAL-TIME SIMULATION
+              ┌─────────────────────────────┐
+              │ Orbital Dynamics            │
+              │ Attitude Dynamics            │
+              │ Gravity                     │
+              │ Magnetic Field              │
+              │ Solar Radiation             │
+              │ Environmental Models        │
+              │ Disturbances                │
+              └──────────────┬──────────────┘
+                             │
+                ┌────────────┴────────────┐
+                │                         │
+                ▼                         ▼
+         Sensor Stimulation       Actuator Interface
+                │                         ▲
+      ┌─────────┼──────────┐              │
+      ▼         ▼          ▼              │
+     IMU    Star Tracker Magnetometer      │
+      │         │          │              │
+      └─────────┼──────────┘              │
+                ▼                         │
+         ┌──────────────┐                 │
+         │ REAL FLIGHT  │                 │
+         │ OBC + FSW    │                 │
+         └───────┬──────┘                 │
+                 │                        │
+                 │ Actuator Commands      │
+                 └────────────────────────┘
+</code></pre>
+<p>At this point, the simulator has effectively become an artificial universe.</p><h3 id="19-fault-injection-where-hil-becomes-really-interesting">19. Fault Injection: Where HIL Becomes Really Interesting</h3>
+<p>The most valuable HIL tests are often not nominal tests.</p><p>Suppose a spacecraft is performing nadir pointing.</p><p>At:</p><p>$
+t=500~s
+$</p><p>the star tracker becomes invalid:</p><p>$
+\text{Star Tracker}
+\rightarrow
+\text{INVALID}
+$</p><p>At:</p><p>$
+t=505~s
+$</p><p>the gyro develops an additional bias:</p><p>$
+\mathbf b_g
+\rightarrow
+\mathbf b_g+\Delta\mathbf b
+$</p><p>At:</p><p>$
+t=510~s
+$</p><p>the reaction wheel saturates.</p><p>At:</p><p>$
+t=515~s
+$</p><p>GNSS is lost.</p><p>The test bench can reproduce all four events.</p><p>The flight software must respond appropriately:</p><pre><code class="language-text">STAR TRACKER LOST
+        │
+        ▼
+Gyro Propagation
+        │
+        ▼
+Attitude Uncertainty Increases
+        │
+        ▼
+Attempt Tracker Recovery
+        │
+        ▼
+Wheel Momentum Management
+        │
+        ▼
+GNSS Unavailable
+        │
+        ▼
+Navigation Mode Transition
+        │
+        ▼
+Recovery / Safe Mode
+</code></pre>
+<p>This is where HIL becomes more than a simulation.</p><p>It becomes a <strong>failure laboratory</strong>.</p><h3 id="20-distributed-hil">20. Distributed HIL</h3>
+<p>Large spacecraft cannot always be tested using a single computer.</p><p>A modern HIL laboratory may distribute the simulation across several real-time nodes.</p><p>For example:</p><pre><code class="language-text">          Real-Time Node A
+          Orbital Dynamics
+                  │
+                  │ Fiber
+                  ▼
+          Real-Time Node B
+          Attitude Dynamics
+                  │
+                  │ Fiber
+                  ▼
+          Real-Time Node C
+          Sensor Simulation
+                  │
+                  ▼
+              Flight OBC
+</code></pre>
+<p>The challenge is synchronization.</p><p>If Node A believes that the current simulation time is:</p><p>$
+t=100.000~s
+$</p><p>while Node B believes:</p><p>$
+t=100.002~s
+$</p><p>the simulated spacecraft may effectively have two different realities.</p><p>Distributed systems therefore require:</p><ul>
+<li>deterministic scheduling,</li>
+<li>synchronized clocks,</li>
+<li>timestamping,</li>
+<li>bounded communication latency,</li>
+<li>deterministic communication,</li>
+<li>real-time synchronization.</li>
+</ul>
+<p>This becomes especially important for multi-spacecraft missions.</p><h3 id="21-formation-flying-and-rendezvous-hil">21. Formation Flying and Rendezvous HIL</h3>
+<p>Imagine two spacecraft.</p><p>Their relative state is:</p><p>$\mathbf x_{rel}=
+\begin{bmatrix}
+\mathbf r_{rel}, 
+\mathbf v_{rel}
+\end{bmatrix}
+$</p><p>The simulator propagates both spacecraft simultaneously.</p><p>Each spacecraft receives only the measurements that its real sensors would observe.</p><p>The resulting architecture becomes:</p><pre><code class="language-text">                 Multi-Spacecraft Dynamics
+                         │
+              ┌──────────┴──────────┐
+              ▼                     ▼
+         Spacecraft A          Spacecraft B
+         Real OBC              Real OBC
+              │                     │
+         Real GNC SW             Real GNC SW
+              │                     │
+         Real Sensors             Real Sensors
+              │                     │
+              └──────────┬──────────┘
+                         ▼
+                 Relative Dynamics
+</code></pre>
+<p>This can be extended to:</p><ul>
+<li>rendezvous,</li>
+<li>docking,</li>
+<li>inspection,</li>
+<li>formation flying,</li>
+<li>debris removal,</li>
+<li>spacecraft servicing,</li>
+<li>autonomous proximity operations.</li>
+</ul>
+<h3 id="22-the-hybrid-spacecraft">22. The Hybrid Spacecraft</h3>
+<p>The ultimate configuration is not necessarily the one with the most simulation.</p><p>It is the one where <strong>each part of the system is represented at the appropriate level of physical fidelity</strong>.</p><p>For example:</p><table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Representation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Orbital mechanics</td>
+<td>Mathematical model</td>
+</tr>
+<tr>
+<td>Gravity</td>
+<td>Mathematical model</td>
+</tr>
+<tr>
+<td>Magnetic field</td>
+<td>Mathematical model + physical field generation</td>
+</tr>
+<tr>
+<td>Sun</td>
+<td>Optical simulator</td>
+</tr>
+<tr>
+<td>Stars</td>
+<td>Optical simulator</td>
+</tr>
+<tr>
+<td>GNSS</td>
+<td>RF simulator</td>
+</tr>
+<tr>
+<td>IMU</td>
+<td>Real hardware</td>
+</tr>
+<tr>
+<td>Star tracker</td>
+<td>Real hardware</td>
+</tr>
+<tr>
+<td>OBC</td>
+<td>Real hardware</td>
+</tr>
+<tr>
+<td>Flight software</td>
+<td>Real binary</td>
+</tr>
+<tr>
+<td>Reaction wheels</td>
+<td>Real hardware</td>
+</tr>
+<tr>
+<td>Spacecraft structure</td>
+<td>Physical mock-up</td>
+</tr>
+<tr>
+<td>Ground station</td>
+<td>Real EGSE</td>
+</tr>
+<tr>
+<td>Communications</td>
+<td>Real RF/channel emulator</td>
+</tr>
+</tbody></table>
+<p>This is a <strong>hybrid spacecraft</strong>.</p><p>The philosophy is:<strong>Make the things that are important physically real, and simulate everything else with enough fidelity that the boundary between the real and simulated worlds does not become visible to the hardware.</strong></p><p>That boundary is where much of the engineering difficulty lives.</p><h3 id="23-why-not-build-one-giant-hil-machine">23. Why Not Build One Giant HIL Machine?</h3>
+<p>Because spacecraft verification is a battle between three competing quantities:</p><p>$
+\boxed{
+\text{Fidelity}
+\quad\leftrightarrow\quad
+\text{Cost}
+\quad\leftrightarrow\quad
+\text{Flexibility}
+}
+$</p><p>A completely physical spacecraft test would provide enormous realism but would be expensive and difficult to modify.</p><p>A completely simulated spacecraft is cheap and flexible but cannot expose hardware-specific failures.</p><p>HIL sits between the two.</p><p>The engineering trick is therefore: <strong>Make the things that matter physically real, and simulate everything else.</strong></p><p>For example, if the objective is to validate an attitude estimator, the star tracker and IMU may need to be real.</p><p>If the objective is to validate an orbital propagator, the spacecraft hardware may not need to be present at all.</p><p>If the objective is to validate wheel saturation recovery, real reaction wheels become extremely valuable.</p><p>The architecture should therefore be driven by the <strong>verification objective</strong>, not by the desire to make everything physical.</p><h3 id="24-latency-is-the-hidden-enemy">24. Latency Is the Hidden Enemy</h3>
+<p>Suppose a sensor measurement should arrive at the OBC after:</p><p>$
+\Delta t=2~ms
+$</p><p>But the test bench produces it after:</p><p>$
+\Delta t=12~ms
+$</p><p>The controller is no longer being tested under the intended conditions.</p><p>For a control loop:</p><p>$
+u(t)=K e(t-\tau)
+$</p><p>the delay $\tau$ introduces additional phase lag.</p><p>The phase contribution from a pure time delay is:</p><p>$\phi_{delay}=-\omega\tau$</p><p>In degrees:</p><p>$\phi_{delay}=-360^\circ f\tau$</p><p>For:</p><p>$f=10~Hz$</p><p>and:</p><p>$\tau=10~ms$</p><p>the delay contributes approximately:</p><p>$\phi_{delay}=-36^\circ$</p><p>That is not a small implementation detail.</p><p>It can materially change the stability margins of the control system.</p><p>Therefore a good HIL system must measure not only <strong>what</strong> signal was produced, but <strong>when</strong> it was produced.</p><h3 id="25-determinism-matters-more-than-raw-computing-power">25. Determinism Matters More Than Raw Computing Power</h3>
+<p>A simulator that sometimes executes in 0.2 ms and sometimes in 0.95 ms may be less useful than one that consistently executes in 0.6 ms.</p><p>This is because HIL is fundamentally a timing problem.</p><p>A useful timing metric is:</p><p>$J_{RT}=\max_k\left|T_{compute,k}-T_{sample}\right|$</p><p>The smaller the timing jitter, the more predictable the experiment.</p><p>That is why HIL platforms often employ:</p><ul>
+<li>real-time operating systems,</li>
+<li>FPGA processing,</li>
+<li>dedicated I/O,</li>
+<li>deterministic buses,</li>
+<li>hardware timestamping,</li>
+<li>CPU isolation,</li>
+<li>synchronized clocks.</li>
+</ul>
+<p>The machine is not merely calculating equations.</p><p>It is maintaining <strong>causal time</strong>.</p><h3 id="26-a-typical-spacecraft-hil-test-campaign">26. A Typical Spacecraft HIL Test Campaign</h3>
+<p>A mature HIL campaign might proceed like this.</p><h4 id="stage-1-nominal-operation">Stage 1: Nominal Operation</h4>
+<pre><code class="language-text">LEO Orbit
+   │
+   ▼
+Nadir Pointing
+   │
+   ▼
+Normal Sensor Suite
+   │
+   ▼
+Normal Actuator Operation
+</code></pre>
+<h4 id="stage-2-sensor-disturbances">Stage 2: Sensor Disturbances</h4>
+<pre><code class="language-text">Gyro Bias
+   │
+   ▼
+Star Tracker Noise
+   │
+   ▼
+Magnetometer Disturbance
+   │
+   ▼
+GNSS Degradation
+</code></pre>
+<h4 id="stage-3-hardware-faults">Stage 3: Hardware Faults</h4>
+<pre><code class="language-text">Wheel Saturation
+   │
+   ▼
+Sensor Failure
+   │
+   ▼
+Bus Timeout
+   │
+   ▼
+Power Limitation
+</code></pre>
+<h4 id="stage-4-environmental-transitions">Stage 4: Environmental Transitions</h4>
+<pre><code class="language-text">Sun
+ │
+ ▼
+Eclipse
+ │
+ ▼
+Magnetic Field Variation
+ │
+ ▼
+Communication Outage
+</code></pre>
+<h4 id="stage-5-autonomous-recovery">Stage 5: Autonomous Recovery</h4>
+<pre><code class="language-text">Fault
+ │
+ ▼
+Detection
+ │
+ ▼
+Isolation
+ │
+ ▼
+Mode Transition
+ │
+ ▼
+Recovery
+ │
+ ▼
+Mission Continuation
+</code></pre>
+<p>This final stage is where the HIL bench begins testing something much more important than individual algorithms:<strong>the spacecraft’s ability to survive its own mistakes.</strong></p><h3 id="27-from-laboratory-machine-to-flight-confidence">27. From Laboratory Machine to Flight Confidence</h3>
+<p>The entire verification chain can be viewed as:</p><p>$\boxed{MIL \rightarrow SIL \rightarrow PIL \rightarrow HIL \rightarrow Dynamic ~ HIL \rightarrow System~Test \rightarrow Flight }$</p><p>Each step removes another layer of abstraction.</p><ul>
+<li>MIL: Does the mathematical concept work?</li>
+<li>SIL: Does the software implementation work?</li>
+<li>PIL: Does it work on the target processor?</li>
+<li>HIL: Does the real avionics hardware work?</li>
+<li>Dynamic HIL: Does the hardware behave correctly when it interacts with a physical representation of the spacecraft?</li>
+<li>System Test: Does the integrated spacecraft behave as an autonomous machine</li>
+<li>Flight: Does it still behave that way when there is no laboratory around it?</li>
+</ul>
+<h3 id="28-the-future-digital-twins-with-physical-anchors">28. The Future: Digital Twins With Physical Anchors</h3>
+<p>The next generation of spacecraft test facilities is likely to become increasingly hybrid.</p><p>Instead of maintaining one static HIL configuration, the same simulation architecture can evolve throughout the spacecraft lifecycle.</p><h4 id="early-phase">Early Phase</h4>
+<pre><code class="language-text">100% Simulated Spacecraft
+</code></pre>
+<h4 id="software-development">Software Development</h4>
+<pre><code class="language-text">Real Flight Software
++
+Simulated Hardware
+</code></pre>
+<h4 id="avionics-integration">Avionics Integration</h4>
+<pre><code class="language-text">Real OBC
++
+Real Sensors
++
+Simulated Spacecraft
+</code></pre>
+<h4 id="subsystem-integration">Subsystem Integration</h4>
+<pre><code class="language-text">Real Avionics
++
+Real Sensors
++
+Real Actuators
++
+Simulated Environment
+</code></pre>
+<h4 id="system-testing">System Testing</h4>
+<pre><code class="language-text">Nearly Complete Spacecraft
++
+High-Fidelity Environment
+</code></pre>
+<h4 id="operations">Operations</h4>
+<pre><code class="language-text">Flight Spacecraft
++
+High-Fidelity Ground Digital Twin
+</code></pre>
+<p>The goal is continuity.</p><p>The simulation model used during early development should not become a disposable prototype.</p><p>It should progressively acquire higher fidelity as the spacecraft becomes more physically real.</p><h3 id="29-the-complete-hil-ecosystem">29. The Complete HIL Ecosystem</h3>
+<p>The various HIL machines can therefore be organized into several families:</p><table>
+<thead>
+<tr>
+<th>Machine / Facility</th>
+<th>What Is Physically Real?</th>
+<th>Primary Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Real-time simulator</td>
+<td>Simulation computer</td>
+<td>Spacecraft/environment dynamics</td>
+</tr>
+<tr>
+<td>OBC/PIL bench</td>
+<td>Flight processor</td>
+<td>Software + processor verification</td>
+</tr>
+<tr>
+<td>Avionics HIL</td>
+<td>OBC + selected avionics</td>
+<td>Closed-loop avionics</td>
+</tr>
+<tr>
+<td>Sensor stimulator</td>
+<td>Real sensor</td>
+<td>Sensor/algorithm validation</td>
+</tr>
+<tr>
+<td>GNSS simulator</td>
+<td>Real receiver</td>
+<td>Navigation validation</td>
+</tr>
+<tr>
+<td>Star-field simulator</td>
+<td>Real optical sensor</td>
+<td>Optical navigation</td>
+</tr>
+<tr>
+<td>Solar simulator</td>
+<td>Real sun sensor</td>
+<td>Sun acquisition</td>
+</tr>
+<tr>
+<td>Helmholtz cage</td>
+<td>Real magnetometer</td>
+<td>Magnetic ADCS</td>
+</tr>
+<tr>
+<td>Motion table</td>
+<td>Real IMU/sensor</td>
+<td>Inertial sensor testing</td>
+</tr>
+<tr>
+<td>Air-bearing table</td>
+<td>Real spacecraft/ADCS</td>
+<td>Physical attitude dynamics</td>
+</tr>
+<tr>
+<td>6-DOF motion platform</td>
+<td>Real vehicle/GNC</td>
+<td>Proximity/landing/GNC</td>
+</tr>
+<tr>
+<td>RF HIL</td>
+<td>Real radio</td>
+<td>Communications validation</td>
+</tr>
+<tr>
+<td>Bus test bench</td>
+<td>Real interfaces</td>
+<td>Protocol/interface verification</td>
+</tr>
+<tr>
+<td>EGSE/SCOE</td>
+<td>Real spacecraft interfaces</td>
+<td>System integration</td>
+</tr>
+<tr>
+<td>Distributed HIL</td>
+<td>Multiple real/simulated nodes</td>
+<td>Large system/multi-spacecraft testing</td>
+</tr>
+<tr>
+<td>Full system test bench</td>
+<td>Nearly complete spacecraft</td>
+<td>End-to-end verification</td>
+</tr>
+</tbody></table>
+<h3 id="30-the-most-important-machine-is-not-a-machine">30. The Most Important Machine Is Not a Machine</h3>
+<p>There is a subtle lesson behind all of this.</p><p>A HIL laboratory is not primarily a collection of expensive computers, motion platforms, and simulators.</p><p>It is a <strong>controlled causality machine</strong>.</p><p>It creates a world in which:</p><p>$
+\text{State}
+\rightarrow
+\text{Physics}
+\rightarrow
+\text{Sensor}
+\rightarrow
+\text{Flight Software}
+\rightarrow
+\text{Actuator}
+\rightarrow
+\text{Physics}
+$</p><p>happens again and again, at the correct time scale.</p><p>That loop is what turns a spacecraft from a collection of individually tested components into an integrated autonomous system.</p><p>And that is ultimately why HIL is so powerful.</p><p>The spacecraft does not need to wait until launch to discover what happens when:</p><ul>
+<li>the star tracker disappears,</li>
+<li>a reaction wheel saturates,</li>
+<li>GNSS is lost,</li>
+<li>a bus packet is corrupted,</li>
+<li>a sensor becomes biased,</li>
+<li>a communications link degrades,</li>
+<li>or two spacecraft approach each other at orbital velocity.</li>
+</ul>
+<p>The laboratory can manufacture those moments on demand.</p><p>In a sense, the best spacecraft HIL machine is a <strong>small universe with electrical connectors</strong>.</p><p>It gives the spacecraft gravity without gravity, sunlight without the Sun, stars without space, orbit without an orbit, faults without consequences, and most importantly, a chance to fail repeatedly before failure becomes a mission event.</p><p>That is the real purpose of Hardware-in-the-Loop.</p><p><strong>Not to simulate space.</strong></p><p><strong>To make the spacecraft believe it has already been there.</strong></p>
+            ]]>
+        </content>
+    </entry>
     <entry>
         <title>Beyond GNSS: Deep‑Space Navigation</title>
         <author>
             <name>Yajur Kumar</name>
         </author>
-        <link href="https://spacenavigators.com/beyond-gnss-deep-space-navigation/"/>
-        <id>https://spacenavigators.com/beyond-gnss-deep-space-navigation/</id>
+        <link href="https://spacenavigators.com/beyond-gnss-deep-space-navigation/index.html"/>
+        <id>https://spacenavigators.com/beyond-gnss-deep-space-navigation/index.html</id>
         <media:content url="https://spacenavigators.com/media/posts/20/DeepspaceNav.png" medium="image" />
             <category term="XNAV"/>
             <category term="Navigation"/>
@@ -184,8 +1073,8 @@ $</p><p>This continuous fusion of measurements with a dynamical model is what tu
         <author>
             <name>Yajur Kumar</name>
         </author>
-        <link href="https://spacenavigators.com/a-real-world-guide-to-cubesat-sensor-and-actuator-selection/"/>
-        <id>https://spacenavigators.com/a-real-world-guide-to-cubesat-sensor-and-actuator-selection/</id>
+        <link href="https://spacenavigators.com/a-real-world-guide-to-cubesat-sensor-and-actuator-selection/index.html"/>
+        <id>https://spacenavigators.com/a-real-world-guide-to-cubesat-sensor-and-actuator-selection/index.html</id>
         <media:content url="https://spacenavigators.com/media/posts/18/image.jpg" medium="image" />
             <category term="Sensors"/>
             <category term="Sensor Selection"/>
@@ -440,8 +1329,8 @@ $</p><p>This continuous fusion of measurements with a dynamical model is what tu
         <author>
             <name>Yajur Kumar</name>
         </author>
-        <link href="https://spacenavigators.com/a-simple-guide-to-design-robust-attitude-and-orbit-controller-for-satellites/"/>
-        <id>https://spacenavigators.com/a-simple-guide-to-design-robust-attitude-and-orbit-controller-for-satellites/</id>
+        <link href="https://spacenavigators.com/a-simple-guide-to-design-robust-attitude-and-orbit-controller-for-satellites/index.html"/>
+        <id>https://spacenavigators.com/a-simple-guide-to-design-robust-attitude-and-orbit-controller-for-satellites/index.html</id>
         <media:content url="https://spacenavigators.com/media/posts/16/HInResults.png" medium="image" />
             <category term="Robust Control"/>
             <category term="H-infinity Control"/>
@@ -820,8 +1709,8 @@ Performance Metrics:
         <author>
             <name>Yajur Kumar</name>
         </author>
-        <link href="https://spacenavigators.com/the-three-body-problem/"/>
-        <id>https://spacenavigators.com/the-three-body-problem/</id>
+        <link href="https://spacenavigators.com/the-three-body-problem/index.html"/>
+        <id>https://spacenavigators.com/the-three-body-problem/index.html</id>
 
         <updated>2025-09-12T17:59:40+02:00</updated>
             <summary type="html">
@@ -850,8 +1739,8 @@ Performance Metrics:
         <author>
             <name>Yajur Kumar</name>
         </author>
-        <link href="https://spacenavigators.com/genetic-algorithms-for-optimal-system-design/"/>
-        <id>https://spacenavigators.com/genetic-algorithms-for-optimal-system-design/</id>
+        <link href="https://spacenavigators.com/genetic-algorithms-for-optimal-system-design/index.html"/>
+        <id>https://spacenavigators.com/genetic-algorithms-for-optimal-system-design/index.html</id>
 
         <updated>2025-09-07T18:15:16+02:00</updated>
             <summary type="html">
@@ -1166,8 +2055,8 @@ end
         <author>
             <name>Yajur Kumar</name>
         </author>
-        <link href="https://spacenavigators.com/polynomial-guidance-in-spacecraft-navigation-an-in-depth-perspective-introduction/"/>
-        <id>https://spacenavigators.com/polynomial-guidance-in-spacecraft-navigation-an-in-depth-perspective-introduction/</id>
+        <link href="https://spacenavigators.com/polynomial-guidance-in-spacecraft-navigation-an-in-depth-perspective-introduction/index.html"/>
+        <id>https://spacenavigators.com/polynomial-guidance-in-spacecraft-navigation-an-in-depth-perspective-introduction/index.html</id>
         <media:content url="https://spacenavigators.com/media/posts/13/lunar_lander_poly.jpeg" medium="image" />
             <category term="Spacecraft"/>
             <category term="Rendezvous"/>
@@ -1572,8 +2461,8 @@ $$</p><p>Where $n = \sqrt{\mu / r^3}$ is mean motion, $\mu$ is the gravitational
         <author>
             <name>Yajur Kumar</name>
         </author>
-        <link href="https://spacenavigators.com/satellite-gnc-force-models/"/>
-        <id>https://spacenavigators.com/satellite-gnc-force-models/</id>
+        <link href="https://spacenavigators.com/satellite-gnc-force-models/index.html"/>
+        <id>https://spacenavigators.com/satellite-gnc-force-models/index.html</id>
             <category term="Satellite"/>
             <category term="Orbital Mechanics"/>
             <category term="GNC"/>

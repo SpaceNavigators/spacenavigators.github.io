@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en" class="sn-simulator sn-sim--aocs">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Coupled orbit and attitude workbench - Space Navigators</title>
+<style>
+:root{color-scheme:dark;--bg:#070d18;--panel:#101b2c;--panel2:#142238;--line:#253650;--text:#eaf3ff;--muted:#91a4bc;--accent:#4bd5e4;--accent2:#a389f8;--green:#5cdfa9;--amber:#ffbf68;--red:#f8879b}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font:13px/1.42 var(--sn-sans, 'Segoe UI', system-ui, sans-serif)}body{overflow-x:hidden}button,input,select,textarea{font:inherit}button{cursor:pointer}button,input,select,textarea{outline-color:var(--accent)}button:disabled{opacity:.4;cursor:not-allowed}
+header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:9px;min-height:67px;padding:11px 17px;border-bottom:1px solid var(--line);background:#0b1525}.brand{display:flex;align-items:center;gap:11px}.logo{width:39px;height:39px;display:grid;place-items:center;border:1px solid #3b7590;border-radius:11px;color:var(--accent);font-weight:900;font-size:25px;box-shadow:inset 0 0 18px #32b4cc23}.brand strong{font-size:17px;letter-spacing:2px}.brand small{display:block;letter-spacing:1.6px;color:var(--muted);font-size:10px}.pill{border:1px solid #314a65;background:#112239;border-radius:99px;padding:5px 10px;color:var(--accent);font-size:10px;font-weight:700;letter-spacing:1px}.ctrlbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.btn{color:#d7e6fb;background:#1a2a40;border:1px solid #35506b;border-radius:8px;padding:9px 11px;font-weight:700;transition:.16s}.btn:hover{background:#28405b}.btn.primary{background:#156d82;border-color:#2ba6b7;color:#fff}.btn.ghost{background:transparent}.btn.warn{color:var(--amber)}.btn.sm{padding:6px 8px;font-size:11px}.btn.danger{color:var(--red);border-color:#7b4654}.timebox{padding:5px 10px;border:1px solid var(--line);border-radius:8px;color:var(--accent);font:600 13px var(--sn-mono, Consolas, ui-monospace, monospace)}.layout{display:grid;grid-template-columns:295px minmax(0,1fr) 264px;min-height:calc(100vh - 68px)}.side{background:#0c1626;border-right:1px solid var(--line);min-width:0}.side.right{border-left:1px solid var(--line);border-right:none}.tabstrip{display:flex;gap:3px;flex-wrap:wrap;padding:12px 10px 7px}.tab{padding:7px 8px;border:0;background:transparent;color:#97a9bf;border-radius:6px;font-size:11px;font-weight:750;letter-spacing:.15px}.tab.active{color:#0b1724;background:var(--accent)}.pane{padding:13px 15px 19px;max-height:calc(100vh - 132px);overflow:auto;scrollbar-color:#304c69 transparent}.section-title{margin:14px 0 9px;display:flex;justify-content:space-between;align-items:center;color:var(--accent);font-size:10px;font-weight:800;letter-spacing:1.25px;text-transform:uppercase}.section-title:first-child{margin-top:0}.field{display:block;margin:10px 0;color:var(--muted);font-size:11px}.field input:not([type=checkbox]):not([type=range]),.field select,.field textarea,input.flat,select.flat,textarea.flat{width:100%;margin-top:4px;color:#e6f1ff;background:#101e31;border:1px solid #324962;border-radius:7px;padding:8px;min-width:0}.field textarea{height:172px;font:11px/1.5 var(--sn-mono, Consolas, ui-monospace, monospace);resize:vertical}.field input[type=range]{width:100%;accent-color:var(--accent)}.twocol,.threecol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.threecol{grid-template-columns:repeat(3,minmax(0,1fr))}.twocol .field,.threecol .field{margin:5px 0}.row{display:flex;gap:8px;align-items:center;justify-content:space-between}.row.wrap{flex-wrap:wrap}.muted{color:var(--muted)}.tiny{font-size:10px}.hint{font-size:11px;color:#a4b7c9;padding:9px 10px;background:#17263b;border-left:2px solid #3d94af;border-radius:5px;margin:8px 0}.item{padding:10px;border:1px solid #29405a;border-radius:9px;background:#111f32;margin-bottom:8px}.itemHead{display:flex;gap:6px;align-items:center}.itemHead strong{font-size:12px;flex:1}.itemHead small{color:var(--muted)}.item p{margin:6px 0 0;font-size:11px;color:#9bb4cb}.badge{font-size:10px;padding:2px 7px;border:1px solid #355971;color:var(--accent);border-radius:12px}.center{display:grid;grid-template-rows:minmax(360px,1fr) auto;min-width:0;background:#07101d}.viewport{min-height:360px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 40% 45%,#182c48,#070d18 75%);touch-action:none}#scene{width:100%;height:100%;display:block}.overlay{pointer-events:none;position:absolute;z-index:2}.overlay.top{top:14px;left:14px;right:14px;display:flex;align-items:flex-start;justify-content:space-between;gap:9px}.overlay.bottom{bottom:12px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px}.overcard{background:#07111fd6;border:1px solid #3a587087;padding:10px 12px;border-radius:9px;backdrop-filter:blur(6px)}.overcard h3{margin:0 0 5px;font-size:11px;color:var(--accent);letter-spacing:1px}.overcard p{margin:3px 0;color:#c5d7e8;font-size:11px}.overcard big{font:700 17px var(--sn-mono, Consolas, ui-monospace, monospace)}.sceneHelp{max-width:240px;color:#a3b9d2;font-size:10px}.overlay .btn{pointer-events:auto}.viewtools{display:flex;flex-direction:column;gap:5px}.graphzone{background:#0d1727;border-top:1px solid var(--line);padding:10px 12px 12px;min-height:190px}.graphtop{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}.graphBtns{display:flex;flex-wrap:wrap;gap:4px}.graphBtns button{background:transparent;border:1px solid #2c4057;color:#9aadc3;border-radius:6px;padding:5px 8px;font-size:10px}.graphBtns button.active{background:#23415b;color:#d6faff;border-color:var(--accent)}#graph{width:100%;height:135px;display:block}.tele{padding:13px}.tele h3{color:var(--accent);font-size:11px;letter-spacing:1.1px;margin:5px 0 9px}.stat{padding:10px;border:1px solid #283e57;border-radius:9px;margin:7px 0;background:#111f30}.stat .label{font-size:10px;color:var(--muted);letter-spacing:.7px;text-transform:uppercase}.stat .value{font:700 20px var(--sn-mono, Consolas, ui-monospace, monospace);margin:4px 0}.stat .sub{color:#9eafc4;font-size:10px}.mini3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.mini3 div{padding:8px 4px;text-align:center;border:1px solid #293f56;border-radius:7px;background:#122237}.mini3 b{display:block;font:700 12px var(--sn-mono, Consolas, ui-monospace, monospace)}.mini3 small{font-size:10px;color:var(--muted)}.meter{height:7px;background:#253c52;border-radius:7px;overflow:hidden;margin:7px 0}.meter span{display:block;height:100%;width:0;background:linear-gradient(90deg,#41d8ba,#f5c163,#f77f91);transition:width .2s}.eventlist{max-height:168px;overflow:auto}.event{font-size:10px;color:#a4bacb;padding:6px;border-bottom:1px solid #29394d}.event b{color:var(--accent);font-family:var(--sn-mono, Consolas, ui-monospace, monospace)}.key{color:var(--green)}.dangerTxt{color:var(--red)}.amber{color:var(--amber)}.pass{color:var(--green)}.checkline{display:flex;align-items:center;gap:7px;margin:8px 0;color:#c0d0df;font-size:11px}.checkline input{accent-color:var(--accent)}.divider{border:0;border-top:1px solid var(--line);margin:13px 0}.floatingNotice{position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:99;padding:11px 16px;border:1px solid #4b7e91;background:#10283c;color:#e3f8ff;border-radius:8px;box-shadow:0 10px 30px #0008;max-width:90vw;pointer-events:none}.scheduletable{width:100%;border-collapse:collapse}.scheduletable th,.scheduletable td{border-bottom:1px solid #263b50;padding:5px 3px;text-align:left;font-size:10px}.scheduletable button{padding:3px 6px}.inlineValue{float:right;font-family:var(--sn-mono, Consolas, ui-monospace, monospace);color:var(--accent)}.objective{background:#17283b;border:1px solid #33516a;border-radius:9px;padding:11px}.objective strong{font-size:12px}.objective p{font-size:11px;color:#b8c9da;margin:6px 0}.progress{height:6px;background:#32475a;border-radius:6px;overflow:hidden}.progress div{background:#64e1ad;height:100%;width:0}.preset{display:grid;grid-template-columns:1fr 1fr;gap:6px}.preset button{font-size:10px}.footerhelp{padding:9px 10px;border-top:1px solid #29415c;color:#839bad;font-size:10px}details{margin:7px 0}details summary{color:#bdd5ec;cursor:pointer}code{color:#a4f1e7}#scene:focus{outline:none}
+.premium{padding:10px;border:1px solid #32617d;background:linear-gradient(135deg,#173450,#102239);border-radius:9px;margin:10px 0}.premium b{color:#7bedef}.calloutGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.miniCard{padding:9px;background:#0b1929;border:1px solid #2a4960;border-radius:8px}.miniCard strong{font-size:12px;color:#dceeff}.miniCard small{display:block;color:#91a6bc}.sever{color:#ffbf68}.resultTable{width:100%;border-collapse:collapse;font-size:10px}.resultTable th,.resultTable td{border-bottom:1px solid #314658;padding:6px 4px;text-align:right}.resultTable th:first-child,.resultTable td:first-child{text-align:left}.inputCaps{font-size:10px;color:#85a8bc}.reportbox{white-space:pre-wrap;word-break:break-word;background:#091626;border:1px solid #31506c;border-radius:8px;padding:9px;font:10px/1.5 var(--sn-mono, Consolas, ui-monospace, monospace);max-height:260px;overflow:auto}.tabstrip{max-width:100%}@media(max-width:1150px){.layout{grid-template-columns:255px minmax(0,1fr)}.side.right{grid-column:1/-1;border-left:0;border-top:1px solid var(--line)}.tele{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tele>h3{grid-column:1/-1}.tele .stat{margin:0}.tele .eventlist{max-height:130px}.pane{max-height:calc(100vh - 115px)}}
+@media(max-width:700px){header{padding:9px}.brand strong{font-size:13px}.brand small{font-size:9px}.layout{display:flex;flex-direction:column}.side{border-right:0;border-bottom:1px solid var(--line);order:2}.center{order:1;grid-template-rows:370px auto}.side.right{order:3}.pane{max-height:none;overflow:visible}.tabstrip{position:relative}.viewport{min-height:370px}.overlay.top{top:7px;left:7px;right:7px}.overlay.bottom{left:7px;right:7px;bottom:7px}.overcard{padding:7px}.overcard big{font-size:13px}.sceneHelp{max-width:145px;font-size:9px}.graphzone{min-height:175px}.tele{grid-template-columns:repeat(2,minmax(0,1fr))}.tele .mini3{font-size:10px}.ctrlbar .btn{padding:7px 9px}.timebox{padding:6px 8px}.pill{display:none}}
+.center{grid-template-rows:minmax(430px,72vh) auto;align-content:start}.viewport{min-height:430px}@media(max-width:700px){.center{grid-template-rows:370px auto}.viewport{min-height:370px}}#orbitCanvas{pointer-events:none}.orbit-note{font-size:10px;color:#86a6bf}.orbitMapCanvas{max-width:100%} @media(max-width:700px){#orbitViewBtn{font-size:11px}.ctrlbar{gap:4px}}
+
+/* ORBITAL DESIGN SYSTEM — restrained engineering instrumentation */
+:root,[data-theme="graphite"]{
+ color-scheme:dark;
+ --bg:#1b1d1c;--header:#20221f;--panel:#252724;--panel2:#2e302c;--line:#444740;
+ --text:#ecece5;--muted:#a3a79f;--accent:#cba06e;--accent2:#a5b5b0;
+ --green:#96b59c;--amber:#d6b27b;--red:#cb8981;
+ --button-bg:#32352f;--button-hover:#3b4037;--button-line:#52574e;--button-text:#e9e9e1;
+ --input-bg:#222522;--surface:#2a2d29;--surface2:#30332e;--graph-bg:#222522;
+ --canvas-bg:#1d201f;--hud-bg:#242725ed;--chart-line:#454b44;--selected-text:#22241f;
+ --hint-bg:#30322e;--highlight-line:#83745c;--pill-bg:#30342e;--control-bg:#39392f;
+}
+[data-theme="paper"]{
+ color-scheme:light;
+ --bg:#eae9e3;--header:#f4f3ee;--panel:#f6f5ef;--panel2:#f2f0e9;--line:#cecec5;
+ --text:#2b3130;--muted:#68716d;--accent:#8f6648;--accent2:#577482;
+ --green:#547d64;--amber:#a47841;--red:#a95c58;
+ --button-bg:#f6f5f0;--button-hover:#e8e8df;--button-line:#c4c7bd;--button-text:#2b3331;
+ --input-bg:#fdfcf9;--surface:#faf9f5;--surface2:#efefe8;--graph-bg:#fdfcf8;
+ --canvas-bg:#e5eae5;--hud-bg:#f9f8f0ed;--chart-line:#c5cdc4;--selected-text:#fff9ef;
+ --hint-bg:#ecece6;--highlight-line:#a78862;--pill-bg:#e7e9e2;--control-bg:#f6f5ef;
+}
+[data-theme="naval"]{
+ color-scheme:dark;
+ --bg:#141c25;--header:#18232d;--panel:#1c2832;--panel2:#22313a;--line:#354853;
+ --text:#e5e8e5;--muted:#a1b1b7;--accent:#c3a080;--accent2:#a0b7b3;
+ --green:#95b4a0;--amber:#d6b48a;--red:#ca8987;
+ --button-bg:#273742;--button-hover:#344751;--button-line:#48606b;--button-text:#e1e7e6;
+ --input-bg:#1a2832;--surface:#21303b;--surface2:#283943;--graph-bg:#192630;
+ --canvas-bg:#15222b;--hud-bg:#1b2a34ee;--chart-line:#3c515e;--selected-text:#18242d;
+ --hint-bg:#263843;--highlight-line:#9e9276;--pill-bg:#25343c;--control-bg:#293942;
+}
+html,body{background:var(--bg);color:var(--text);font:13px/1.48 var(--sn-sans, 'Segoe UI', system-ui, sans-serif)}
+header{background:var(--header);border-bottom:1px solid var(--line);min-height:66px;padding:11px 17px}
+.brand strong{font-size:15px;font-weight:760;letter-spacing:1.55px}
+.brand small{letter-spacing:1.1px;font-size:9px}
+.logo{height:35px;width:35px;border:1px solid var(--highlight-line);border-radius:5px;box-shadow:none;color:var(--accent);font-size:20px}
+.pill{background:var(--pill-bg);border-color:var(--line);color:var(--accent);border-radius:4px;letter-spacing:.55px}
+.timebox{background:var(--button-bg);border:1px solid var(--line);color:var(--text);border-radius:4px;letter-spacing:.2px}
+.btn,.graphBtns button{border:1px solid var(--button-line);background:var(--button-bg);color:var(--button-text);border-radius:5px;font-weight:600;transition:background .12s,border-color .12s}
+.btn:hover,.graphBtns button:hover{background:var(--button-hover);border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--selected-text)}
+.btn.primary:hover{filter:brightness(1.08)}.btn.ghost{background:transparent}.btn.warn{color:var(--amber)}.btn.danger{border-color:var(--red);color:var(--red)}
+.layout{background:var(--bg)}.side{background:var(--panel);border-color:var(--line)}.side.right{border-color:var(--line)}
+.tabstrip{gap:2px;padding:12px 10px 10px;border-bottom:1px solid var(--line)}
+.tab{color:var(--muted);border-radius:3px;letter-spacing:0;font-weight:600;font-size:11px;min-height:30px}
+.tab:hover{background:var(--surface2);color:var(--text)}
+.tab.active{background:var(--accent);color:var(--selected-text);font-weight:700}
+.pane{scrollbar-color:var(--line) transparent}.section-title{color:var(--accent);font-weight:730;font-size:10px;letter-spacing:1px}
+.field{color:var(--muted)}
+.field input:not([type=checkbox]):not([type=range]),.field select,.field textarea,input.flat,select.flat,textarea.flat{background:var(--input-bg);border-color:var(--line);color:var(--text);border-radius:4px;min-height:34px}
+.field input:focus,.field select:focus,.field textarea:focus,input.flat:focus,select.flat:focus{border-color:var(--accent)}
+.field input[type=range],.checkline input{accent-color:var(--accent)}
+.hint{background:var(--hint-bg);color:var(--muted);border-color:var(--highlight-line);border-radius:2px}
+.item,.stat,.miniCard,.objective{background:var(--surface);border:1px solid var(--line);border-radius:5px}
+.item p,.stat .sub,.miniCard small,.objective p,.event,.checkline,.footerhelp,.inputCaps{color:var(--muted)}
+.badge{color:var(--accent);border-color:var(--line);border-radius:3px}
+.center{background:var(--bg)}.viewport{background:var(--canvas-bg)}
+.overcard{background:var(--hud-bg);border:1px solid var(--line);border-radius:5px;backdrop-filter:none;box-shadow:0 2px 8px #00000013}
+.overcard h3{color:var(--accent);letter-spacing:.8px}.overcard p,.sceneHelp{color:var(--text)}
+.graphzone{background:var(--graph-bg);border-color:var(--line)}
+.graphBtns button{color:var(--muted);background:transparent;border:1px solid var(--line);padding:5px 8px;font-weight:500;border-radius:4px}
+.graphBtns button.active{background:var(--surface2);color:var(--text);border-color:var(--accent)}
+.tele h3{color:var(--accent)}.stat .value{color:var(--text)}.mini3 div{background:var(--surface2);border-color:var(--line);border-radius:3px}
+.meter{background:var(--line);border-radius:2px}.meter span{background:var(--green);border-radius:2px}.progress{background:var(--line)}.progress div{background:var(--green)}
+.event{border-color:var(--line)}.event b,.inlineValue{color:var(--accent)}.key,.pass{color:var(--green)}.dangerTxt{color:var(--red)}.amber{color:var(--amber)}
+.divider{border-color:var(--line)}.floatingNotice{border-color:var(--highlight-line);background:var(--panel2);color:var(--text);border-radius:4px}
+.scheduletable th,.scheduletable td,.resultTable th,.resultTable td{border-color:var(--line)}
+.objective p{color:var(--muted)}.premium{border:1px solid var(--line);background:var(--surface2);border-radius:5px}.premium b{color:var(--accent)}
+.miniCard strong{color:var(--text)}.sever{color:var(--amber)}.reportbox{background:var(--input-bg);border-color:var(--line);color:var(--text);border-radius:4px}
+.footerhelp{border-color:var(--line)}details summary{color:var(--text)}code{color:var(--accent)}.orbit-note{color:var(--muted)}
+.theme-control{display:inline-flex;align-items:center;gap:7px;margin-right:3px;white-space:nowrap}
+.theme-control span{font-size:9px;font-weight:700;letter-spacing:1.2px;color:var(--muted)}
+.theme-control select{appearance:none;min-width:142px;height:34px;padding:6px 24px 6px 10px;border:1px solid var(--button-line);border-radius:4px;background:var(--button-bg);color:var(--text);font-size:11px;font-weight:600;cursor:pointer;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='7' viewBox='0 0 13 7'%3E%3Cpath stroke='%238b958e' fill='none' stroke-width='1.4' d='m1 1 5.5 5L12 1'/%3E%3C/svg%3E");background-position:right 9px center;background-repeat:no-repeat}
+.theme-control select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:700px){header{padding:10px}.brand strong{font-size:12px}.brand small{font-size:8px}.theme-control span{display:none}.theme-control select{min-width:136px;max-width:140px;height:32px}.ctrlbar{column-gap:5px;row-gap:7px}.btn{font-size:11px}.tabstrip{border-top:1px solid var(--line)}}
+
+</style><meta name="robots" content="noindex, follow">
+<link data-space-navigators-simulator rel="stylesheet" href="../assets/editorial/simulators.css">
+</head>
+<body><!-- space-navigators-simulation-nav --><a class="sn-sim-skip" href="#simulator-workspace">Skip to controls</a>
+<div class="sn-simbar" id="simulator-top" tabindex="-1" role="banner">
+  <a class="sn-sim-brand" href="../index.html">
+    <img src="../media/website/globeandaroundmini.PNG" width="601" height="167" alt="Space Navigators">
+  </a>
+  <div class="sn-sim-heading">
+    <p>Attitude and flight control</p>
+    <h1>Coupled orbit and attitude workbench</h1>
+  </div>
+  <div class="sn-sim-tools">
+    <nav class="sn-sim-links" aria-label="Simulator navigation">
+      <a href="../simulations/index.html"><span class="sn-sim-link-wide">Simulations</span><span class="sn-sim-link-compact">Library</span></a>
+      <a href="../simulations/coupled-orbit-and-attitude/index.html" class="sn-sim-overview">Overview</a>
+    </nav>
+    <button class="sn-sim-fullscreen" type="button" hidden>
+      <span class="sn-sim-fullscreen-icon" aria-hidden="true">⛶</span><span class="sn-sim-fullscreen-label">Full screen</span>
+    </button>
+    <p class="sn-sim-toolbar-status" role="status" hidden></p>
+  </div>
+</div>
+<span id="simulator-workspace" tabindex="-1"></span>
+<script src="../assets/editorial/simulator-toolbar.js" defer></script><!-- /space-navigators-simulation-nav -->
+
+<header><div class="brand"><div class="logo">◈</div><div><strong>Orbit and attitude workbench</strong><small>Coupled spacecraft dynamics</small></div><span class="pill" id="statusPill">READY</span></div>
+<div class="ctrlbar"><label class="theme-control" for="themeSel"><span>THEME</span><select id="themeSel" aria-label="Interface theme"><option value="graphite">Space Navigators (dark)</option><option value="paper">Paper (light)</option><option value="naval">Naval Slate</option></select></label><span class="timebox" id="clock">T+ 000:00.0</span><button class="btn sm" id="orbitViewBtn" title="Switch between spacecraft and full orbital geometry">Orbit view</button><button class="btn primary" id="runBtn" aria-pressed="false">Run</button><button class="btn" id="stepBtn" title="Advance by the configured integration step and pause">Single step</button><button class="btn ghost" id="resetBtn">↺ Reset</button><select class="flat" id="speedSel" aria-label="simulation speed" style="width:75px;margin:0;padding:8px"><option value="1">1×</option><option value="5" selected>5×</option><option value="20">20×</option><option value="50">50×</option></select></div></header>
+<div class="layout"><aside class="side"><nav class="tabstrip" id="tabs"><button class="tab active" data-tab="mission">Mission</button><button class="tab" data-tab="bus">Spacecraft</button><button class="tab" data-tab="actuators">Actuators</button><button class="tab" data-tab="sensors">Sensors</button><button class="tab" data-tab="control">Control</button><button class="tab" data-tab="timeline">Mode plan</button><button class="tab" data-tab="environment">Orbit</button><button class="tab" data-tab="dynamics">Dynamics</button><button class="tab" data-tab="faults">FDIR / Faults</button><button class="tab" data-tab="verification">V&amp;V</button><button class="tab" data-tab="lab">Data / Tools</button></nav><div id="pane" class="pane"></div><div class="footerhelp">SI internally · Hamilton q<sub>BI</sub> inertial → body · offline engineering prototype (not flight-qualified)</div></aside>
+<main class="center"><div class="viewport" id="viewport"><canvas id="scene" tabindex="0" aria-label="Interactive 3D spacecraft visualization"></canvas><canvas id="orbitCanvas" aria-label="Orbit geometry, Earth, spacecraft position and maneuver markers" style="display:none;position:absolute;inset:0;width:100%;height:100%;"></canvas><div class="overlay top"><div class="overcard"><h3 id="hudMode">NADIR POINTING</h3><p id="hudTarget">Attitude target: local orbital frame</p><p><span class="key">●</span> <span id="hudAocs">Closed-loop active</span></p></div><div class="viewtools"><button class="btn sm" id="zoomIn" title="Zoom in">＋</button><button class="btn sm" id="zoomOut" title="Zoom out">－</button><button class="btn sm" id="viewReset" title="Reset camera">⌖</button></div></div><div class="overlay bottom"><div class="overcard"><div class="sceneHelp">DRAG to orbit camera · PINCH to zoom · RGB = body axes · white = commanded direction</div></div><div class="overcard"><big id="hudErr">0.0°</big><div class="tiny muted">ATTITUDE ERROR</div></div></div></div><div class="graphzone"><div class="graphtop"><strong style="font-size:11px;color:var(--accent);letter-spacing:1px">LIVE TELEMETRY</strong><div class="graphBtns" id="graphBtns"><button data-g="error" class="active">Pointing</button><button data-g="rates">Body rates</button><button data-g="torque">Torque</button><button data-g="momentum">Wheel H</button><button data-g="estimate">Estimation</button><button data-g="power">Power</button><button data-g="altitude">Altitude</button><button data-g="speed">Orbital speed</button><button data-g="contact">Ground links</button></div></div><canvas id="graph"></canvas></div></main>
+<aside class="side right"><div class="tele"><h3>FLIGHT TELEMETRY</h3><div class="stat"><div class="label">Pointing error</div><div class="value" id="tError">—</div><div class="sub" id="tErrorSub">Relative to target</div></div><div class="stat"><div class="label">Body rate magnitude</div><div class="value" id="tRate">—</div><div class="sub">Degrees / second</div></div><div class="stat"><div class="label">Actuator utilization</div><div class="value" id="tUsage">—</div><div class="meter"><span id="usageBar"></span></div><div class="sub" id="tHardware">—</div></div><div class="stat"><div class="label">Angular velocity / body XYZ</div><div class="mini3" id="ratesXYZ"><div><b>—</b><small>X</small></div><div><b>—</b><small>Y</small></div><div><b>—</b><small>Z</small></div></div></div><div class="stat"><div class="label">Torque applied / body XYZ</div><div class="mini3" id="torqueXYZ"><div><b>—</b><small>X</small></div><div><b>—</b><small>Y</small></div><div><b>—</b><small>Z</small></div></div></div><div class="stat"><div class="label">Estimator & Sensors</div><div class="value" id="tEstimator" style="font-size:13px">—</div><div class="sub" id="tSensorDetail">—</div></div><div class="stat"><div class="label">Electrical power / battery</div><div class="value" id="tPower" style="font-size:16px">—</div><div class="sub" id="tPowerDetail">—</div></div><div class="stat"><div class="label">Orbit / navigation</div><div class="value" id="tOrbit" style="font-size:16px">—</div><div class="sub" id="tOrbitDetail">—</div></div><div class="stat"><div class="label">Ground contact</div><div class="value" id="tContact" style="font-size:13px">—</div><div class="sub" id="tContactDetail">—</div></div><div class="stat"><div class="label">Flight software / FDIR</div><div class="value" id="tFlight" style="font-size:13px">—</div><div class="sub" id="tFlightDetail">—</div></div><div class="stat"><div class="label">Mission challenge</div><div id="objectiveCard" class="objective"></div></div><div class="stat"><div class="label">Flight event log</div><div id="eventlist" class="eventlist"></div></div></div></aside></div>
+<script data-simulator-runtime src="../assets/editorial/simulator-runtime/aocs-1.js"></script><!-- space-navigators-simulation-footer --><footer class="site-footer" id="site-footer">
+<div class="frame footer-main">
+<div class="footer-intro">
+<a class="brand" href="../index.html"><img alt="Space Navigators" height="167" src="../media/website/globeandaroundmini.PNG" width="601"/></a>
+<p class="footer-title">Spacecraft engineering</p>
+<p class="footer-description">Technical articles and interactive models by Yajur Kumar, covering spacecraft guidance, navigation, control, and orbital mechanics.</p>
+</div>
+<nav aria-label="Footer navigation" class="footer-nav">
+<div><h2>Explore</h2><ul>
+<li><a href="../articles/index.html">Article archive</a></li>
+<li><a href="../simulations/index.html">Simulations and tools</a></li>
+<li><a href="../tags/index.html">Browse all topics</a></li>
+<li><a href="../search.html">Search articles</a></li>
+</ul></div>
+<div><h2>Author</h2><ul>
+<li><a href="../about-me/index.html">About Yajur Kumar</a></li>
+<li><a href="../resume/index.html">Résumé and publications</a></li>
+<li><a href="https://www.linkedin.com/company/93378143">Space Navigators on LinkedIn</a></li>
+</ul></div>
+</nav>
+</div>
+<div class="frame footer-base">
+<small>© 2026 Space Navigators</small>
+<div class="footer-utilities"><a href="../feed.xml">RSS feed</a></div>
+<a class="footer-top" href="#simulator-top">Back to top <span aria-hidden="true">↑</span></a>
+</div>
+</footer><!-- /space-navigators-simulation-footer -->
+</body></html>

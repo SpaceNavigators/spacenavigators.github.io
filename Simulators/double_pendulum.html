@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en" class="sn-simulator sn-sim--pendulum">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0c1829">
+  <title>Double pendulum and chaos - Space Navigators</title>
+  <style>
+    :root { color-scheme: dark; --bg:#0c1829; --surface:#142237; --surface2:#1a2d44; --line:#354962; --text:#edf3fa; --muted:#b3c2d5; --gold:#ffc78b; --pendulum-blue:#a9c9ed; }
+    *{box-sizing:border-box}
+    html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:var(--sn-sans, 'Segoe UI', system-ui, sans-serif)}
+    button,input,select{font:inherit}
+    button{cursor:pointer}
+    .shell{max-width:1500px;margin:auto;padding:25px 28px 32px}
+    .layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
+    .main-stack{display:grid;gap:15px;min-width:0}
+    .stage,.panel,.metrics-card{background:var(--surface);border:1px solid var(--line);border-radius:11px;overflow:hidden}
+    .pendulum-stage{height:min(65vh,640px);min-height:400px;position:relative;background:#0d1a2d;overflow:hidden;touch-action:none}
+    #simCanvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+    #simCanvas.dragging{cursor:grabbing}
+    .stage-label,.stage-stats{position:absolute;top:19px;pointer-events:none}
+    .stage-label{left:21px;font-size:12px;font-weight:650;color:var(--text)}
+    .stage-stats{right:19px;display:flex;align-items:center;gap:9px;font-size:12px;color:var(--muted)}
+    .status-dot{width:7px;height:7px;flex:none;background:var(--pendulum-blue);border-radius:50%}
+    .status-dot.paused{background:var(--gold)}
+    .frame-bottom{position:absolute;left:19px;right:19px;bottom:16px;pointer-events:none;display:flex;justify-content:space-between;align-items:end;gap:12px}
+    .frame-bottom span{font-size:12px;color:var(--muted);line-height:1.45}
+    .frame-bottom .mono{color:#f0b9c3;text-align:right}
+    .mono, output, .time{font-variant-numeric:tabular-nums;font-family:var(--sn-mono, Consolas, ui-monospace, monospace)}
+    .transport{padding:14px 18px;display:flex;align-items:center;flex-wrap:wrap;gap:10px;border-top:1px solid var(--line)}
+    .btn{border:1px solid var(--line);background:var(--surface2);color:var(--text);border-radius:7px;padding:10px 12px;min-height:40px;font-size:12px;font-weight:650;transition:background .15s,border-color .15s;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+    .btn:hover:not(:disabled){background:#283c55;border-color:#7893b1}.btn:active:not(:disabled){transform:translateY(1px)}
+    .btn:disabled{opacity:.52;cursor:default}
+    .btn-primary{background:var(--gold);border-color:var(--gold);color:#102033;min-width:100px}.btn-primary:hover:not(:disabled){background:#ffd6ad;border-color:#ffd6ad}
+    .btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
+    .control-divider{height:25px;width:1px;background:var(--line);margin:0 3px}
+    .speed-wrap{display:flex;align-items:center;gap:9px;font-size:11px;color:var(--muted)}
+    .transport select,.comparison-setting input{min-height:39px;padding:0 10px;border:1px solid var(--line);color:var(--text);background:var(--surface2);border-radius:7px}
+    .comparison-setting{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:12px}
+    .comparison-setting[hidden]{display:none}
+    .comparison-setting input{width:5.8rem}
+    .transport .grow{flex:1}
+    .toggle{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;white-space:nowrap;cursor:pointer}
+    .toggle input{accent-color:var(--gold);width:15px;height:15px;cursor:pointer}
+    .metrics-card{padding:17px 19px 15px}
+    .card-title-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:15px}
+    .section-title{font-size:13px;font-weight:730;letter-spacing:.01em;margin:0}
+    .card-note{font-size:11px;color:var(--muted)}
+    .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+    .metric{border-left:2px solid #48574c;padding-left:11px;min-width:0}.metric:nth-child(1){border-color:var(--gold)}.metric:nth-child(2){border-color:var(--mint)}.metric:nth-child(3){border-color:#d7e6d2}
+    .metric-label{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.metric-value{font-size:clamp(13px,1.6vw,19px);font-weight:600;margin-top:4px;white-space:nowrap}
+    .chart-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;gap:8px}
+    .chart-legend{display:flex;align-items:center;gap:13px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
+    .legend-dot{display:inline-block;width:7px;height:7px;border-radius:50%;vertical-align:1px;margin-right:4px}
+    #energyCanvas{display:block;width:100%;height:125px}
+    .chart-footer{display:flex;justify-content:space-between;gap:.5rem;margin-top:2px;color:var(--muted);font-size:11px}
+    aside.panel{padding:19px 19px 18px}
+    .panel-head{display:flex;justify-content:space-between;align-items:center;gap:6px;padding-bottom:13px;border-bottom:1px solid var(--line)}
+    .subhead{font-size:12px;color:var(--text);font-weight:650;margin:20px 0 13px}
+    .presets{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+    .preset{border:1px solid var(--line);background:var(--surface2);border-radius:6px;color:var(--text);font-size:12px;text-align:left;padding:10px 9px;min-height:38px}
+    .preset:hover,.preset.active{background:#2a3b53;border-color:var(--pendulum-blue);color:var(--text)}
+    .slider-row{margin:0 0 17px}
+    .slider-head{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:7px}
+    .slider-head label{font-size:12px;color:var(--text)}.slider-head output{font-size:12px;color:var(--gold);text-align:right;white-space:nowrap}
+    input[type=range]{width:100%;height:22px;accent-color:var(--gold);display:block;margin:7px 0 3px;touch-action:pan-y}
+    .range-ends{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+    .side-note{margin:17px 0 0;padding:11px 12px;border-left:2px solid var(--pendulum-blue);background:var(--surface2);color:var(--muted);font-size:12px;line-height:1.55}
+    .model-note{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:17px;color:var(--muted);font-size:12px}
+    .text-btn{color:var(--pendulum-blue);background:none;border:none;padding:4px 0;font-weight:600;font-size:12px;text-align:right}
+    .text-btn:hover{text-decoration:underline}
+    @media(max-width:980px){.shell{padding:18px}.layout{grid-template-columns:minmax(0,1fr)}aside.panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 28px}.panel-head{grid-column:1/-1}.presets{grid-column:1/-1;grid-template-columns:repeat(4,1fr)}.subhead{grid-column:1/-1}.side-note{grid-column:1/-1}.pendulum-stage{height:55vh;min-height:390px}}
+    @media(max-width:600px){.shell{padding:12px 10px 25px}.layout,.main-stack{gap:11px}.stage,.panel,.metrics-card{border-radius:9px}.pendulum-stage{height:min(57vh,520px);min-height:345px}.stage-label{left:13px;top:15px;font-size:11px}.stage-stats{right:13px;top:15px;font-size:11px}.frame-bottom{left:12px;right:12px;bottom:11px}.frame-bottom span{font-size:11px}.transport{padding:11px;gap:8px}.btn{padding:9px 10px;min-height:38px}.btn-primary{min-width:85px}.control-divider,.transport .grow{display:none}.toggle{font-size:12px}.metrics-card{padding:15px 13px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 10px}.metric-value{font-size:17px}.card-note{font-size:11px}aside.panel{padding:15px;column-gap:14px}.presets{grid-template-columns:repeat(2,1fr)}.subhead{margin-top:16px}.slider-row{margin-bottom:12px}.slider-head{flex-wrap:wrap;gap:3px}.slider-head label,.slider-head output{font-size:11px}.model-note{padding:0 3px}}
+    @media(prefers-reduced-motion:reduce){.btn{transition:none}}
+  </style>
+<meta name="robots" content="noindex, follow">
+<link data-space-navigators-simulator rel="stylesheet" href="../assets/editorial/simulators.css">
+</head>
+<body><!-- space-navigators-simulation-nav --><a class="sn-sim-skip" href="#simulator-workspace">Skip to controls</a>
+<div class="sn-simbar" id="simulator-top" tabindex="-1" role="banner">
+  <a class="sn-sim-brand" href="../index.html">
+    <img src="../media/website/globeandaroundmini.PNG" width="601" height="167" alt="Space Navigators">
+  </a>
+  <div class="sn-sim-heading">
+    <p>Dynamics and engineering tools</p>
+    <h1>Double pendulum and chaos</h1>
+  </div>
+  <div class="sn-sim-tools">
+    <nav class="sn-sim-links" aria-label="Simulator navigation">
+      <a href="../simulations/index.html"><span class="sn-sim-link-wide">Simulations</span><span class="sn-sim-link-compact">Library</span></a>
+      <a href="../simulations/double-pendulum-and-chaos/index.html" class="sn-sim-overview">Overview</a>
+    </nav>
+    <button class="sn-sim-fullscreen" type="button" hidden>
+      <span class="sn-sim-fullscreen-icon" aria-hidden="true">⛶</span><span class="sn-sim-fullscreen-label">Full screen</span>
+    </button>
+    <p class="sn-sim-toolbar-status" role="status" hidden></p>
+  </div>
+</div>
+<span id="simulator-workspace" tabindex="-1"></span>
+<script src="../assets/editorial/simulator-toolbar.js" defer></script><!-- /space-navigators-simulation-nav -->
+
+<div class="shell">
+  <main class="layout">
+    <div class="main-stack">
+      <section class="stage" aria-label="Double pendulum animation">
+        <div class="pendulum-stage" id="frame">
+          <canvas id="simCanvas" aria-label="Animated double pendulum. Pause and drag either bob to change its starting angle."></canvas>
+          <div class="stage-label">Pendulum motion</div>
+          <div class="stage-stats"><span class="status-dot" id="statusDot" aria-hidden="true"></span><span id="statusText" role="status">Running</span><span class="mono" id="timeText">t = 0.00 s</span></div>
+          <div class="frame-bottom"><span>Drag either mass to set its starting angle.</span><span class="mono" id="chaosText" hidden></span></div>
+        </div>
+        <div class="transport">
+          <button id="playBtn" class="btn btn-primary" type="button" aria-label="Pause animation"><svg id="playIcon" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4v12M13 4v12"/></svg><span id="playText">Pause</span></button>
+          <button id="resetBtn" class="btn" type="button">Reset</button>
+          <button id="stepBtn" class="btn" type="button" title="Advance the paused experiment by 0.1 seconds">Step 0.1 s</button>
+          <div class="control-divider"></div>
+          <div class="speed-wrap"><label for="speedSelect">Speed</label><select id="speedSelect"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></div>
+          <div class="grow"></div>
+          <label class="toggle"><input id="trailToggle" type="checkbox" checked> Trails</label>
+          <label class="toggle"><input id="chaosToggle" type="checkbox"> Compare trajectories</label>
+          <label class="comparison-setting" id="perturbationControl" for="perturbation" hidden>Lower arm offset (°)<input id="perturbation" type="number" inputmode="decimal" min="0.001" max="10" step="any" value="0.1"></label>
+        </div>
+      </section>
+      <section class="metrics-card" aria-label="Energy diagnostics">
+        <div class="card-title-row"><h2 class="section-title">Energy monitor</h2><div class="card-note">Mechanical energy (J)</div></div>
+        <div class="metrics">
+          <div class="metric"><div class="metric-label">Kinetic</div><div class="metric-value mono" id="kineticOut">0.00 J</div></div>
+          <div class="metric"><div class="metric-label">Potential</div><div class="metric-value mono" id="potentialOut">0.00 J</div></div>
+          <div class="metric"><div class="metric-label">Total energy</div><div class="metric-value mono" id="totalOut">0.00 J</div></div>
+          <div class="metric"><div class="metric-label" id="driftLabel">Energy drift</div><div class="metric-value mono" id="driftOut">0.000%</div></div>
+        </div>
+        <div class="chart-header"><div class="chart-legend"><span><i class="legend-dot" style="background:#ffc78b"></i>Kinetic</span><span><i class="legend-dot" style="background:#a9c9ed"></i>Potential</span><span><i class="legend-dot" style="background:#edf3fa"></i>Total</span></div><button class="text-btn" id="exportBtn" type="button" title="Export up to the last two minutes of energy, angles and tip separation">Export CSV</button></div>
+        <canvas id="energyCanvas" aria-label="Live kinetic, potential and total energy graph"></canvas>
+        <div class="chart-footer"><span id="chartLeft">0 s</span><span>Simulation time</span><span id="chartRight">1.5 s</span></div>
+      </section>
+    </div>
+    <aside class="panel" aria-label="Simulation parameters">
+      <div class="panel-head"><h2 class="section-title">Simulation controls</h2></div>
+      <div class="subhead">Starting configuration</div>
+      <div class="presets" role="group" aria-label="Configuration presets">
+        <button class="preset active" type="button" data-preset="chaotic" aria-pressed="true">Chaotic</button>
+        <button class="preset" type="button" data-preset="gentle" aria-pressed="false">Small angle</button>
+        <button class="preset" type="button" data-preset="symmetric" aria-pressed="false">Symmetric</button>
+        <button class="preset" type="button" data-preset="unstable" aria-pressed="false">Near upright</button>
+      </div>
+      <div class="subhead">Initial angles</div>
+      <div class="slider-row"><div class="slider-head"><label for="a1">Upper arm, θ₁</label><output id="a1Val">120°</output></div><input type="range" id="a1" min="-180" max="180" step="1" value="120"><div class="range-ends"><span>−180°</span><span>180°</span></div></div>
+      <div class="slider-row"><div class="slider-head"><label for="a2">Lower arm, θ₂</label><output id="a2Val">−10°</output></div><input type="range" id="a2" min="-180" max="180" step="1" value="-10"><div class="range-ends"><span>−180°</span><span>180°</span></div></div>
+      <div class="subhead">Physical parameters</div>
+      <div class="slider-row"><div class="slider-head"><label for="l1">Upper arm length</label><output id="l1Val">1.15 m</output></div><input type="range" id="l1" min="0.3" max="2" step="0.05" value="1.15"></div>
+      <div class="slider-row"><div class="slider-head"><label for="l2">Lower arm length</label><output id="l2Val">1.05 m</output></div><input type="range" id="l2" min="0.3" max="2" step="0.05" value="1.05"></div>
+      <div class="slider-row"><div class="slider-head"><label for="m1">Upper mass, m₁</label><output id="m1Val">1.0 kg</output></div><input type="range" id="m1" min="0.2" max="3" step="0.1" value="1"></div>
+      <div class="slider-row"><div class="slider-head"><label for="m2">Lower mass, m₂</label><output id="m2Val">1.0 kg</output></div><input type="range" id="m2" min="0.2" max="3" step="0.1" value="1"></div>
+      <div class="slider-row"><div class="slider-head"><label for="g">Gravity, g</label><output id="gVal">9.81 m/s²</output></div><input type="range" id="g" min="0.1" max="20" step="0.01" value="9.81"></div>
+      <div class="slider-row"><div class="slider-head"><label for="damping">Joint damping</label><output id="dampingVal">0.000 s⁻¹</output></div><input type="range" id="damping" min="0" max="0.12" step="0.005" value="0"></div>
+      <p class="side-note">The dashed trajectory starts with a small offset in the lower arm. Try the same offset in the Chaotic and Small angle presets and compare the distance between the tips.</p>
+    </aside>
+  </main>
+  <div class="model-note"><span>Two point masses joined by massless rigid rods. RK4 integration at 300 steps per second.</span><span>Keyboard shortcuts · Space to play or pause, R to reset.</span></div>
+</div>
+<script data-simulator-runtime src="../assets/editorial/simulator-runtime/pendulum-1.js"></script>
+<!-- space-navigators-simulation-footer --><footer class="site-footer" id="site-footer">
+<div class="frame footer-main">
+<div class="footer-intro">
+<a class="brand" href="../index.html"><img alt="Space Navigators" height="167" src="../media/website/globeandaroundmini.PNG" width="601"/></a>
+<p class="footer-title">Spacecraft engineering</p>
+<p class="footer-description">Technical articles and interactive models by Yajur Kumar, covering spacecraft guidance, navigation, control, and orbital mechanics.</p>
+</div>
+<nav aria-label="Footer navigation" class="footer-nav">
+<div><h2>Explore</h2><ul>
+<li><a href="../articles/index.html">Article archive</a></li>
+<li><a href="../simulations/index.html">Simulations and tools</a></li>
+<li><a href="../tags/index.html">Browse all topics</a></li>
+<li><a href="../search.html">Search articles</a></li>
+</ul></div>
+<div><h2>Author</h2><ul>
+<li><a href="../about-me/index.html">About Yajur Kumar</a></li>
+<li><a href="../resume/index.html">Résumé and publications</a></li>
+<li><a href="https://www.linkedin.com/company/93378143">Space Navigators on LinkedIn</a></li>
+</ul></div>
+</nav>
+</div>
+<div class="frame footer-base">
+<small>© 2026 Space Navigators</small>
+<div class="footer-utilities"><a href="../feed.xml">RSS feed</a></div>
+<a class="footer-top" href="#simulator-top">Back to top <span aria-hidden="true">↑</span></a>
+</div>
+</footer><!-- /space-navigators-simulation-footer -->
+</body>
+</html>

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en" class="sn-simulator sn-sim--mars">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a101a">
+<title>Mars entry, descent and landing - Space Navigators</title>
+<style>
+:root{color-scheme:dark;--bg:#080d15;--panel:#121d2b;--panel2:#182536;--line:#314053;--muted:#93a6bb;--text:#ecf3fc;--accent:#f68e59;--gold:#f1be69;--mint:#6fdbc0;--blue:#82adf6;--danger:#ff6970;--shadow:0 12px 35px #02060d6e}
+*{box-sizing:border-box}html{background:var(--bg);height:100%;scroll-behavior:smooth}body{margin:0;font:13px/1.48 var(--sn-sans, 'Segoe UI', system-ui, sans-serif);background:radial-gradient(ellipse 70% 30% at 55% -15%,#25344b 0%,transparent 80%),var(--bg);color:var(--text)}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.4;cursor:not-allowed}button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #ffbf84;outline-offset:2px}
+.app{max-width:1800px;margin:auto;padding:17px 18px 26px}.topbar,.brand,.actions,.topbar-right,.panelhead,.inline,.summary-header{display:flex;align-items:center;gap:10px}.topbar{justify-content:space-between;flex-wrap:wrap;margin-bottom:15px}.brandmark{width:43px;height:43px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(135deg,#b95932,#fcb678);color:#1b1110;box-shadow:0 4px 25px #e97a4a36}.brand h1{margin:0;font-size:20px;letter-spacing:2.5px;font-weight:850}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.7px;font-weight:700}.topbar-right{flex-wrap:wrap;justify-content:flex-end}.tag{border:1px solid #385064;background:#152335;border-radius:6px;padding:5px 9px;font-weight:800;letter-spacing:1px;font-size:10px;color:#b7cada;white-space:nowrap}.tag.good{color:var(--mint);border-color:#377d72}.tag.warn{color:#f4b775;border-color:#845b3a}.tag.fail{color:var(--danger);border-color:#854752}.timebox{font-variant-numeric:tabular-nums;color:#b0c0d4;font-weight:800;letter-spacing:1px}
+.btn{border:1px solid #435266;color:#dfebfa;background:#1b2a3b;border-radius:8px;padding:9px 12px;font-weight:760;transition:filter .14s,transform .14s;white-space:nowrap}.btn:hover{filter:brightness(1.18)}.btn:active{transform:translateY(1px)}.btn.primary{background:linear-gradient(135deg,#ffb071,#e8744b);color:#28190f;border-color:#f1a071}.btn.soft{background:transparent}.btn.mint{border-color:#397a72;color:#8de8d1}.btn.alert{color:#ffb49b;border-color:#7c483f}.btn.small{padding:6px 9px;font-size:11px}.btn.block{width:100%}.btn.live{background:#793f32;border-color:#e48155;color:white}
+select,input,textarea{background:#0e1927;border:1px solid #34485c;color:#e7f1fa;border-radius:7px;padding:9px;min-width:0;width:100%}input[type=range]{border:0;background:transparent;padding:0;accent-color:#f29661;min-height:20px}input[type=checkbox]{width:15px;height:15px;accent-color:var(--accent)}input[type=file]{font-size:11px}.smallnote{font-size:11px;color:#92a7ba;line-height:1.5}.eyebrow{font-size:10px;font-weight:900;letter-spacing:1.6px;color:#8ea2ba;text-transform:uppercase}.main-grid{display:grid;grid-template-columns:260px minmax(360px,1fr) 274px;align-items:start;gap:13px}.panel{background:linear-gradient(145deg,#142131,#101a29);border:1px solid #2b3c4f;border-radius:13px;box-shadow:var(--shadow);overflow:hidden}.panel.pad{padding:15px}.panelhead{justify-content:space-between;min-height:40px;margin:0 0 10px}.panelhead h2{font-size:12px;margin:0;letter-spacing:1.1px;text-transform:uppercase;color:#bed0e0}.section-title{font-weight:850;text-transform:uppercase;letter-spacing:1px;color:#98b0c7;font-size:10px;margin:18px 0 10px}.left-col,.right-col,.center-col{min-width:0;display:flex;flex-direction:column;gap:13px}.stack{display:flex;flex-direction:column;gap:10px}.field{display:block;min-width:0}.field label,.label{color:#a7b8cb;font-size:11px;font-weight:800;margin-bottom:5px;display:flex;justify-content:space-between;gap:5px}.value{color:#f5c18d;font-variant-numeric:tabular-nums}.divider{border-top:1px solid #304053;margin:14px 0}.vehicle-icon{display:flex;gap:10px;align-items:center;border:1px solid #354c5c;padding:10px;border-radius:9px;background:linear-gradient(135deg,#1c2f42,#13212e)}.craft-mini{font-size:38px;line-height:1}.vehicle-icon b{display:block;font-size:13px}.vehicle-icon small{color:var(--muted);font-size:11px}.segment{display:flex;gap:4px;background:#0d1725;padding:3px;border:1px solid #2c3a4b;border-radius:9px}.segment button{flex:1;border:0;border-radius:6px;background:transparent;color:#9dafc2;font-weight:800;font-size:11px;padding:7px 5px}.segment button.active{background:#304860;color:white}.control-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.subline{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:5px 0}.subline span:first-child{color:#94a8bc}.subline b{font-variant-numeric:tabular-nums}.risk{border:1px solid #6f543e;background:#3a2a2455;color:#edc7a7;border-radius:8px;padding:9px;font-size:11px;margin-top:9px}.risk.ok{border-color:#386459;background:#153d3555;color:#95dccb}.risk.bad{border-color:#935157;background:#4c252a88;color:#ffb1b7}
+.scene-panel{position:relative;overflow:hidden;min-height:330px;border-radius:13px;background:#111927;border:1px solid #2e4053;box-shadow:var(--shadow)}#scene{width:100%;height:clamp(340px,38vw,590px);min-height:340px;display:block;touch-action:pan-y}.scene-hud{pointer-events:none;position:absolute;inset:0;padding:15px}.hud-top{display:flex;justify-content:space-between;align-items:start;gap:12px}.hud-left,.hud-right{display:flex;flex-direction:column;gap:6px}.hud-right{text-align:right;align-items:flex-end}.hud-label{font-size:10px;letter-spacing:2px;font-weight:850;text-shadow:0 1px 7px #030c16}.hud-number{font-size:clamp(19px,2.7vw,34px);font-weight:850;letter-spacing:-1.1px;line-height:1.15;font-variant-numeric:tabular-nums;text-shadow:0 1px 10px #000}.hud-number small{font-size:12px;color:#d1d5db;letter-spacing:0}.hud-secondary{color:#eac7a1;font-size:11px;font-variant-numeric:tabular-nums;font-weight:850;text-shadow:0 1px 6px #000}.scene-topright{display:flex;gap:5px;pointer-events:auto}.viewBtn{background:#0915229e;border:1px solid #9cabbd77;color:#d6e5f2;padding:6px 8px;border-radius:7px;font-size:10px;letter-spacing:.3px;font-weight:800}.viewBtn.active{background:#b86840c9;border-color:#f8b88b}.hud-bottom{display:flex;align-items:end;justify-content:space-between;position:absolute;left:15px;right:15px;bottom:12px;gap:10px}.bottom-readout{padding:7px 10px;border:1px solid #cad8e449;background:#051019b9;border-radius:7px;min-width:95px;backdrop-filter:blur(4px)}.bottom-readout small{display:block;font-size:9px;letter-spacing:1px;font-weight:900;color:#acbdcc}.bottom-readout strong{font-size:17px;white-space:nowrap;font-variant-numeric:tabular-nums}.hud-center-reticle{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);opacity:.5;border:1px solid #edf2fa66;width:55px;height:55px;border-radius:50%;display:none}.hud-center-reticle:before,.hud-center-reticle:after{content:"";position:absolute;background:#edf2fa}.hud-center-reticle:before{width:80px;height:1px;top:26px;left:-13px}.hud-center-reticle:after{height:80px;width:1px;left:26px;top:-13px}.scene-caption{position:absolute;left:15px;bottom:74px;font-size:10px;letter-spacing:1.5px;color:#f0d6c8;font-weight:800;text-shadow:0 2px 6px black}.center-under{display:grid;grid-template-columns:1fr 1fr;gap:13px}.timeline{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:7px}.phase{border-radius:8px;padding:8px 5px;text-align:center;background:#0b1724;border:1px solid #293749;min-width:0}.phase .dot{display:block;width:7px;height:7px;border-radius:50%;background:#506274;margin:0 auto 5px}.phase strong{display:block;font-size:9px;letter-spacing:.1px;line-height:1.2;color:#8298b1}.phase.done .dot{background:#7bd3c3}.phase.done strong{color:#a8d7cf}.phase.active{border-color:#ce885c;background:#422b2680}.phase.active .dot{background:#ffbc7a;box-shadow:0 0 12px #f79c65}.phase.active strong{color:#ffe0bc}.chart-panel{min-height:252px}.chart-toolbar{display:flex;gap:5px;align-items:center}.chart-toolbar select{font-size:11px;padding:5px;width:auto;max-width:135px}#chart,#groundMap{display:block;width:100%;height:190px}.map-subtitle{font-size:10px;color:#8fabbf}.telemetry-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.metric{background:#0c1826;border:1px solid #2d4155;border-radius:9px;padding:9px;min-width:0}.metric small{display:block;letter-spacing:.6px;font-size:9px;text-transform:uppercase;color:#91a7bc;font-weight:900}.metric strong{font-size:19px;white-space:nowrap;font-weight:850;font-variant-numeric:tabular-nums}.metric em{font-style:normal;color:#90a9bc;font-size:10px}.metric.warning strong{color:#ffb878}.meter{height:7px;border-radius:20px;background:#09131f;overflow:hidden;border:1px solid #304257;margin:6px 0 2px}.meter span{display:block;height:100%;width:50%;background:linear-gradient(90deg,#ffb36c,#ef6d4c);transition:width .15s}.meter.cool span{background:linear-gradient(90deg,#60d5b9,#b4edda)}.event-log{max-height:240px;min-height:145px;overflow:auto;overscroll-behavior:contain}.event{display:flex;gap:9px;padding:8px 0;border-bottom:1px solid #27394b;line-height:1.35;font-size:11px}.event .ts{font:800 10px var(--sn-mono, Consolas, ui-monospace, monospace);color:#f0a875;min-width:47px}.event.info{color:#b0c3d4}.event.warn{color:#ffcb90}.event.bad{color:#ff9a9b}.event.good{color:#9fe3c9}.scorecard{text-align:center;background:radial-gradient(circle at 50% 0%,#355347aa,transparent 78%);border-radius:10px;padding:11px}.scorecard strong{display:block;font-size:38px;font-weight:900;color:#a7edc9;line-height:1.05}.scorecard b{display:block;letter-spacing:1.2px;text-transform:uppercase;font-size:11px}.scorecard p{margin:6px 0;color:#b0c1cd;font-size:11px}.scorecard.failure{background:radial-gradient(circle at 50% 0%,#593b3baa,transparent 80%)}.scorecard.failure strong{color:#ff9d97}.settings{margin-top:14px}.settings-header{padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid #2d4052}.settings-header h2{margin:0;font-size:14px;letter-spacing:1px;text-transform:uppercase}.tabs{display:flex;gap:5px;overflow:auto;padding:10px 13px 0;border-bottom:1px solid #34485e}.tabs button{background:none;border:0;border-bottom:2px solid transparent;color:#a2b3c6;font-weight:850;white-space:nowrap;padding:11px 13px;font-size:11px;cursor:pointer}.tabs button.active{color:#ffbd8d;border-bottom-color:#ff9f63}.settings-body{padding:16px;min-height:208px}.settings-columns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 18px}.setting-field label{display:flex;align-items:start;justify-content:space-between;color:#adbfd0;font-size:11px;font-weight:750;margin-bottom:5px}.setting-field small{display:block;color:#8193a5;font-size:10px;margin-top:4px}.setting-field input,.setting-field select{font-size:12px}.setting-group{border-bottom:1px solid #2c4051;padding:0 0 15px;margin:0 0 15px}.setting-group h3{margin:0 0 11px;color:#ecc5a1;letter-spacing:1px;text-transform:uppercase;font-size:11px}.settings-footer{display:flex;flex-wrap:wrap;gap:8px;padding:13px 16px;border-top:1px solid #2d4052;justify-content:space-between;align-items:center}.footer-actions{display:flex;gap:6px;flex-wrap:wrap}.help{padding:10px;border-left:2px solid #de895e;background:#1e2a38;font-size:11px;color:#a9baca;border-radius:2px 7px 7px 2px}.help code,.code-doc code{color:#ffbc84}.editor{width:100%;min-height:300px;font:12px/1.55 var(--sn-mono, Consolas, ui-monospace, monospace);white-space:pre;tab-size:2;background:#08121f;color:#c8e7ff;resize:vertical;border-radius:8px}.code-doc{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.code-doc span{font:11px var(--sn-mono, Consolas, ui-monospace, monospace);background:#162737;border:1px solid #304558;padding:5px 7px;border-radius:5px}.example-controls{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.row-between{display:flex;justify-content:space-between;align-items:center;gap:8px}.checkrow{display:flex;align-items:center;gap:9px;color:#becbd7;font-size:12px;margin:9px 0}.checkrow input{flex:0 0 auto}.notes{margin-top:14px;color:#8097a8;font-size:11px}.hide{display:none!important}.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:10;background:#1c2e3c;border:1px solid #4f738a;box-shadow:0 8px 35px #0009;border-radius:9px;color:white;padding:12px 17px;max-width:calc(100vw - 30px);display:none;font-size:12px}.toast.show{display:block}.mobile-pilot{display:none}.info-pill{font:850 10px var(--sn-mono, Consolas, ui-monospace, monospace);color:#a4c2d5;border:1px solid #455b6d;padding:4px 6px;border-radius:5px}.config-warning{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.config-warning span{background:#473227;border:1px solid #86573a;padding:6px 9px;border-radius:5px;color:#ffca9d;font-size:11px}.legend{font-size:10px;display:flex;gap:12px;flex-wrap:wrap;color:#92a6b7}.legend b{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:3px;background:#f19c69}.legend b.alt{background:#66d7c6}.legend b.tgt{background:#ffb973}
+@media(max-width:1250px){.main-grid{grid-template-columns:215px minmax(360px,1fr)}.right-col{grid-column:1 / -1;display:grid;grid-template-columns:1.1fr 1fr;gap:13px}.right-col>.panel:last-child{grid-column:span 2}.settings-columns{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:820px){.app{padding:10px 10px 22px}.brand h1{font-size:17px}.topbar{align-items:start}.topbar-right{justify-content:start;width:100%}.main-grid{grid-template-columns:minmax(0,1fr)}.center-col{grid-row:1}.left-col{grid-row:2}.right-col{grid-row:3;display:flex}.right-col>.panel:last-child{grid-column:auto}.left-col{display:grid;grid-template-columns:1fr 1fr}.left-col>.panel:first-child{grid-column:span 2}.settings-columns{grid-template-columns:repeat(2,minmax(0,1fr))}#scene{height:clamp(330px,64vw,500px)}.scene-hud{padding:11px}.hud-bottom{left:10px;right:10px;bottom:8px}.hud-number{font-size:24px}.mobile-pilot{display:block;position:sticky;bottom:0;z-index:5;background:#142436f5;border:1px solid #546779;border-radius:11px;padding:8px;margin-top:10px;box-shadow:0 -4px 24px #050b15ad}.mobile-pilot .pilot-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.mobile-pilot .btn{padding:10px 5px}}
+@media(max-width:520px){.brandmark{width:35px;height:35px}.brand h1{font-size:15px;letter-spacing:1.6px}.brand small{font-size:8px}.topbar-right{gap:6px}.topbar-right .btn{padding:8px}.tag{padding:4px 6px}.center-under{grid-template-columns:1fr}.scene-panel{min-height:300px}#scene{height:390px;min-height:300px}.hud-number{font-size:21px}.hud-label{font-size:8px}.bottom-readout{min-width:0;padding:6px}.bottom-readout strong{font-size:12px}.bottom-readout small{font-size:8px}.hud-bottom{gap:4px}.hud-right{max-width:45%}.scene-caption{bottom:64px;font-size:8px}.left-col{grid-template-columns:1fr}.left-col>.panel:first-child{grid-column:auto}.settings-columns{grid-template-columns:1fr 1fr;gap:9px}.settings-body{padding:12px}.setting-field label{font-size:10px}.tabs button{padding:10px}.panel.pad{padding:12px}.timebox{font-size:11px}}
+@media(max-width:370px){.settings-columns{grid-template-columns:1fr}.bottom-readout:nth-child(3){display:none}.hud-number{font-size:19px}}
+/* Rigid-body 6-DOF extensions */
+.state-head{color:#9eafc3;font:750 10px system-ui;letter-spacing:.6px;margin:10px 0 4px}
+.state-triplet,.state-quad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.state-quad{grid-template-columns:repeat(4,minmax(0,1fr))}
+.state-triplet b,.state-quad b{display:block;background:#0c1929;border:1px solid #293d52;color:#a2eddd;border-radius:5px;padding:6px 4px;font:750 10px var(--sn-mono, Consolas, ui-monospace, monospace);white-space:nowrap;text-align:center}
+
+#scene{touch-action:pan-y}body:has(.viewBtn[data-view="orbit3d"].active) #scene{touch-action:none}
+/* Advanced engineering controls */
+.pro-mark{display:inline-block;color:#2e1710;background:#ffc293;padding:2px 5px;border-radius:4px;font-size:9px;vertical-align:middle;letter-spacing:1px}
+.replaybox{margin-top:0}.replaytools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.replaytools input{flex:1;min-width:120px}.replaytools span{font:800 11px var(--sn-mono, Consolas, ui-monospace, monospace);color:#ffbb89;min-width:74px}
+.togglebar{display:flex;flex-wrap:wrap;gap:14px;padding:10px 12px;background:#0b1826;border:1px solid #30485c;border-radius:9px;margin-bottom:13px}.togglebar label{display:flex;align-items:center;gap:7px;font-size:12px;color:#ccdbea;cursor:pointer}.togglebar input{width:15px;height:15px}
+.batch-controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:12px 0}.batch-controls select{width:auto;min-width:100px}.batch-results{border:1px solid #34516a;border-radius:9px;background:#0d1b2a;min-height:80px;padding:14px;margin:10px 0}.batch-results strong{color:#8de0d0}.batch-progress{height:9px;border-radius:8px;background:#111f2b;overflow:hidden;border:1px solid #355166}.batch-progress>div{height:100%;background:#6bceb5;width:0;transition:width .2s}.batch-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:12px}.batch-kpis article{border:1px solid #344c5d;background:#132438;border-radius:8px;padding:12px}.batch-kpis b{font-size:19px;display:block;color:#eac4a2}.batch-kpis small{color:#a1b7c9}.batch-plot{display:block;width:100%;height:160px;background:#0b1826;border-radius:8px;margin-top:12px}.batch-summary{font-size:11px;color:#a9c0d1;margin-top:8px}
+.trajectory-help{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.trajectory-help span{border:1px solid #3c5062;padding:3px 7px;border-radius:5px;color:#b1c8d9;font-size:10px}
+@media(max-width:620px){.batch-kpis{grid-template-columns:1fr 1fr}.replaytools input{min-width:70px;flex-basis:100%}.batch-plot{height:120px}}
+
+/* Real-time 3D renderer and responsive cinematic controls */
+#scene3d{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0;pointer-events:none;background:#322825}
+#scene{position:relative;z-index:1} .scene-hud{z-index:2}
+.visual-toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;padding:9px 11px;margin:7px 0 11px;background:#162335;border:1px solid #35475a;border-radius:9px;font-size:10px;color:#adbdc9}
+.visual-toolbar .render-status{font:800 10px var(--sn-mono, Consolas, ui-monospace, monospace);color:#a5edcf;letter-spacing:.3px;margin-right:auto}
+.visual-toolbar label{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:800;white-space:nowrap}
+.visual-toolbar select{max-width:156px;font-size:10px;padding:5px;border-radius:6px}
+.visual-toolbar .visual-check input{accent-color:#f59562}
+.visual-toolbar .btn.small{padding:5px 8px;font-size:10px}
+.visual-toolbar .visual-hint{font-size:9px;color:#8296a9}
+#scenePanel:fullscreen,#scenePanel:-webkit-full-screen{width:100vw;height:100dvh;border-radius:0}
+#scenePanel:fullscreen #scene,#scenePanel:-webkit-full-screen #scene{width:100%;height:100dvh;max-height:unset}
+@media(max-width:620px){.visual-toolbar{gap:7px}.visual-toolbar .render-status{flex-basis:100%}.visual-toolbar .visual-hint{display:none}.visual-toolbar label{font-size:9px}}
+</style>
+<meta name="robots" content="noindex, follow">
+<link data-space-navigators-simulator rel="stylesheet" href="../assets/editorial/simulators.css">
+</head>
+<body><!-- space-navigators-simulation-nav --><a class="sn-sim-skip" href="#simulator-workspace">Skip to controls</a>
+<div class="sn-simbar" id="simulator-top" tabindex="-1" role="banner">
+  <a class="sn-sim-brand" href="../index.html">
+    <img src="../media/website/globeandaroundmini.PNG" width="601" height="167" alt="Space Navigators">
+  </a>
+  <div class="sn-sim-heading">
+    <p>Launch, entry and landing</p>
+    <h1>Mars entry, descent and landing</h1>
+  </div>
+  <div class="sn-sim-tools">
+    <nav class="sn-sim-links" aria-label="Simulator navigation">
+      <a href="../simulations/index.html"><span class="sn-sim-link-wide">Simulations</span><span class="sn-sim-link-compact">Library</span></a>
+      <a href="../simulations/mars-entry-descent-and-landing/index.html" class="sn-sim-overview">Overview</a>
+    </nav>
+    <button class="sn-sim-fullscreen" type="button" hidden>
+      <span class="sn-sim-fullscreen-icon" aria-hidden="true">⛶</span><span class="sn-sim-fullscreen-label">Full screen</span>
+    </button>
+    <p class="sn-sim-toolbar-status" role="status" hidden></p>
+  </div>
+</div>
+<span id="simulator-workspace" tabindex="-1"></span>
+<script src="../assets/editorial/simulator-toolbar.js" defer></script><!-- /space-navigators-simulation-nav -->
+
+<div class="app">
+<header class="topbar">
+ <div class="brand"><div class="brandmark" aria-hidden="true"><svg width="29" height="29" viewBox="0 0 32 32" fill="none"><path d="M7 25 15.5 4 24 25M10.5 19h10" stroke="#251713" stroke-width="3.1" stroke-linecap="round"/><path d="M23 9 28 4" stroke="#251713" stroke-width="2" stroke-linecap="round"/></svg></div><div><h2 class="sn-workspace-title">Mars entry, descent and landing</h2><small>Six-degree-of-freedom flight model</small></div></div>
+ <div class="topbar-right"><span class="tag" id="stageBadge">PRE-FLIGHT</span><span class="timebox" id="missionTime">T+ 00:00.0</span><button class="btn primary" id="playBtn">▶ Begin EDL</button><button class="btn" id="restartBtn" title="Reset mission">↺ Reset</button><select aria-label="Simulation speed" id="speedSelect" style="width:90px"><option value="1">1× speed</option><option value="5">5× speed</option><option value="15" selected>15× speed</option><option value="35">35× speed</option><option value="75">75× speed</option><option value="150">150× speed</option></select></div>
+</header>
+<div class="main-grid">
+ <aside class="left-col">
+  <section class="panel pad">
+   <div class="panelhead"><h2>Mission control</h2><span class="info-pill">SOL 000</span></div>
+   <div class="field"><label for="scenario">Mission scenario</label><select id="scenario"><option value="nominal">01 · Jezero-class landing</option><option value="thin">02 · Thin atmosphere</option><option value="dust">03 · Regional dust storm</option><option value="heavy">04 · Heavy payload</option><option value="precision">05 · Precision challenge</option><option value="highlands">06 · Highlands landing</option><option value="polar">07 · Polar expedition</option><option value="engineout">08 · Engine-out emergency</option><option value="hazard">09 · Hazard field</option></select></div>
+   <div class="field" style="margin-top:10px"><label for="vehicleProfile">Lander architecture</label><select id="vehicleProfile"><option value="rover">Rover descent module</option><option value="micro">Compact scientific probe</option><option value="cargo">Heavy cargo platform</option><option value="lifting">Lifting-body demonstrator</option><option value="custom">Custom spacecraft</option></select></div>
+   <div class="vehicle-icon" style="margin-top:11px"><div class="craft-mini">◈</div><div><b id="craftName">Robotic lander</b><small id="craftDescription">Entry capsule + parachute + descent engine</small></div></div>
+   <div class="section-title">Guidance mode</div>
+   <select id="guidance"><option value="adaptive">Adaptive PD · precision</option><option value="conservative">Conservative · early braking</option><option value="fuel">Fuel-aware · late braking</option><option value="predictive">Predictive braking · stopping envelope</option><option value="hazard">Terrain-aware precision</option><option value="manual">Manual pilot</option><option value="custom">Custom JavaScript guidance</option></select>
+   <p class="smallnote" id="guidanceDesc">Closed-loop throttle, vertical-velocity scheduling and downrange correction.</p>
+   <div class="checkrow"><input id="autostage" type="checkbox" checked><label for="autostage">Automatic EDL staging</label></div>
+   <button class="btn block mint" id="settingsJump">⚙ Configure lander & environment</button>
+  </section>
+  <section class="panel pad">
+   <div class="panelhead"><h2>Flight operations</h2><span id="controlMode" class="info-pill">AUTO</span></div>
+   <div class="section-title" style="margin-top:5px">Staging commands</div>
+   <div class="control-grid"><button id="chuteBtn" class="btn small">🪂 Deploy chute</button><button id="shieldBtn" class="btn small">◉ Jettison shield</button><button id="backshellBtn" class="btn small">↟ Separate backshell</button><button id="legsBtn" class="btn small">⌄ Deploy legs</button></div>
+   <div class="divider"></div>
+   <div class="field"><label for="manualThrottle">Engine throttle <span id="manualThrottleVal" class="value">0%</span></label><input type="range" id="manualThrottle" min="0" max="100" value="0"></div>
+   <div class="field" style="margin-top:8px"><label for="manualPitch">Thrust tilt <span id="manualPitchVal" class="value">0°</span></label><input type="range" id="manualPitch" min="-35" max="35" value="0"></div>
+   <div class="field" style="margin-top:8px"><label for="manualYaw">Sideways thrust direction <span id="manualYawVal" class="value">0°</span></label><input type="range" id="manualYaw" min="-35" max="35" value="0"></div>
+   <div class="field" style="margin-top:8px"><label for="manualBank">Entry lift steering <span id="manualBankVal" class="value">0%</span></label><input type="range" id="manualBank" min="-100" max="100" value="0"></div>
+   <p class="smallnote">Tilt is measured from vertical. Positive tilt thrusts downrange. Keyboard: ↑/↓ throttle, ←/→ tilt.</p>
+   <div class="risk ok" id="flightAdvisory">Systems ready · configure a mission or begin the EDL sequence.</div>
+   <div class="section-title">Failure injection</div>
+   <div class="field"><label for="faultSelect">Inject a live fault</label><select id="faultSelect"><option value="engine">Engine-out · 35% thrust loss</option><option value="chute">Parachute tear · 65% drag loss</option><option value="radar">Radar blackout · 20 seconds</option><option value="leak">Propellant feed leak</option><option value="wind">Sudden strong wind</option><option value="rcs">RCS attitude thruster outage</option><option value="gimbal">Engine gimbal jam</option></select></div>
+   <button class="btn alert block" id="injectFaultBtn" style="margin-top:7px">⚠ Inject selected anomaly</button>
+  </section>
+  <section class="panel pad">
+   <div class="panelhead"><h2>Sequence status</h2></div>
+   <div class="subline"><span>Heat shield</span><b id="shieldStatus">Attached</b></div>
+   <div class="subline"><span>Parachute</span><b id="chuteStatus">Packed</b></div>
+   <div class="subline"><span>Backshell</span><b id="backshellStatus">Attached</b></div>
+   <div class="subline"><span>Landing legs</span><b id="legsStatus">Stowed</b></div>
+   <div class="subline"><span>Engines</span><b id="engineStatus">Standby</b></div>
+   <div class="subline"><span>Engine health</span><b id="healthEngine">100%</b></div>
+   <div class="subline"><span>TPS remaining</span><b id="healthShield">100%</b></div>
+   <div class="subline"><span>Chute inflation</span><b id="healthChute">0%</b></div>
+   <div class="subline"><span>Navigation</span><b id="healthNav">Healthy</b></div>
+  </section>
+ </aside>
+ <main class="center-col">
+  <section class="scene-panel" id="scenePanel" aria-label="Mars atmospheric descent visual simulation">
+   <canvas id="scene3d" aria-label="3D WebGL Mars spacecraft scene"></canvas>
+   <canvas id="scene"></canvas>
+   <div class="scene-hud">
+    <div class="hud-top">
+     <div class="hud-left"><div class="hud-label" style="color:#ffc18c">RADAR ALTITUDE</div><div class="hud-number" id="hudAlt">125.00 <small>km</small></div><div class="hud-secondary" id="hudVertical">V/S −650.0 m/s</div></div>
+     <div class="hud-right"><div class="scene-topright"><button class="viewBtn active" data-view="orbit3d">ORBIT 3D</button><button class="viewBtn" data-view="chase">FOLLOW 3D</button><button class="viewBtn" data-view="surface">GROUND 3D</button><button class="viewBtn" data-view="map">MAP</button></div><div class="hud-label" style="margin-top:8px;color:#f5d4ae">GROUND SPEED</div><div class="hud-number" id="hudSpeed">5,500 <small>m/s</small></div><div class="hud-secondary" id="hudMach">MACH 23.5</div></div>
+    </div>
+    <div class="hud-center-reticle" id="reticle"></div><div class="scene-caption" id="sceneCaption">QUATERNION ATTITUDE / 3D RIGID-BODY MODEL</div>
+    <div class="hud-bottom"><div class="bottom-readout"><small>DYNAMIC PRESSURE</small><strong id="hudQ">0 Pa</strong></div><div class="bottom-readout"><small>HEAT FLUX</small><strong id="hudHeat">0 kW/m²</strong></div><div class="bottom-readout"><small>DOWNRANGE</small><strong id="hudRange">−650 km</strong></div><div class="bottom-readout"><small>PROP RESERVE</small><strong id="hudFuel">100%</strong></div></div>
+   </div>
+  </section>
+  <div class="visual-toolbar"><span class="render-status" id="visualStatus">◉ INITIALIZING 3D RENDERER</span><label for="graphicsQuality">QUALITY <select id="graphicsQuality"><option value="ultra">High detail</option><option value="balanced" selected>Balanced</option><option value="mobile">Battery saver</option></select></label><label class="visual-check" for="visualFX"><input type="checkbox" id="visualFX" checked> Plasma, dust &amp; plumes</label><button class="btn small" id="zoomOut" type="button" title="Zoom out">−</button><button class="btn small" id="zoomIn" type="button" title="Zoom in">＋</button><button class="btn small" id="cameraReset" type="button">⟳ Camera</button><button class="btn small" id="fullscreenView" type="button">Scene full screen</button><span class="visual-hint">Drag to orbit · scroll to zoom</span></div>
+  <section class="panel pad"><div class="row-between"><div><div class="eyebrow">Mission phase timeline</div><div class="smallnote">Live events driven by physics conditions</div></div><span class="tag" id="outcomeTag">AWAITING ENTRY</span></div><div id="timeline" class="timeline"><div class="phase active"><span class="dot"></span><strong>ENTRY</strong></div><div class="phase"><span class="dot"></span><strong>CHUTE</strong></div><div class="phase"><span class="dot"></span><strong>SEPARATE</strong></div><div class="phase"><span class="dot"></span><strong>POWERED</strong></div><div class="phase"><span class="dot"></span><strong>TOUCHDOWN</strong></div></div></section>
+  <div class="center-under">
+   <section class="panel pad chart-panel"><div class="panelhead"><h2>Flight telemetry</h2><div class="chart-toolbar"><select id="chartMetric" aria-label="Flight chart"><option value="alt">Altitude</option><option value="speed">Speed</option><option value="vz">Vertical velocity</option><option value="q">Dynamic pressure</option><option value="heat">Heat flux</option><option value="fuel">Propellant</option><option value="g">Deceleration</option><option value="throttle">Engine throttle</option><option value="chuteFill">Chute inflation</option><option value="tpsHealth">TPS remaining</option><option value="engineHealth">Engine health</option><option value="tilt">Actual tilt</option><option value="bodyRate">Angular rate</option><option value="y">Crossrange position</option><option value="vy">Crossrange velocity</option><option value="pointingError">Pointing error</option></select></div></div><canvas id="chart"></canvas><div class="legend"><span><b class="alt"></b>Actual trajectory</span><span>Mission elapsed time (s)</span></div></section>
+   <section class="panel pad chart-panel"><div class="panelhead"><h2>Landing corridor</h2><span class="info-pill">X–Y GROUND TRACK</span></div><canvas id="groundMap"></canvas><div class="legend"><span><b></b>Current position</span><span><b class="tgt"></b>Target zone</span></div></section>
+  </div>
+  <section class="panel pad replaybox">
+   <div class="panelhead"><h2>Flight recorder & replay</h2><span id="replayBadge" class="info-pill">LIVE</span></div>
+   <div class="replaytools"><button id="replayToggle" class="btn small" aria-pressed="false" disabled>Inspect recording</button><button id="replayPrevious" class="btn small" aria-label="Previous recorded sample" disabled>Previous</button><input type="range" aria-label="Recorded sample" id="replaySlider" min="0" max="0" value="0" disabled><button id="replayNext" class="btn small" aria-label="Next recorded sample" disabled>Next</button><span id="replayTime">T+ 00:00</span></div>
+   <div class="smallnote">Scrub through recorded spacecraft states, atmospheric entry, parachute events, and touchdown. Simulation pauses during replay.</div>
+  </section>
+ </main>
+ <aside class="right-col">
+  <section class="panel pad"><div class="panelhead"><h2>Flight telemetry</h2><span class="tag good" id="sensorBadge">NOMINAL</span></div>
+   <div class="telemetry-grid">
+    <div class="metric"><small>Total mass</small><strong id="metricMass">2,035</strong> <em>kg</em></div><div class="metric"><small>East/downrange V</small><strong id="metricVx">5,500</strong> <em>m/s</em></div>
+    <div class="metric"><small>Vertical V</small><strong id="metricVz">−650</strong> <em>m/s</em></div><div class="metric"><small>Mach number</small><strong id="metricMach">23.5</strong></div>
+    <div class="metric"><small>Atmos. density</small><strong id="metricRho">0.00000</strong> <em>kg/m³</em></div><div class="metric"><small>G-loading</small><strong id="metricG">0.00</strong> <em>g</em></div>
+    <div class="metric"><small>Engine thrust</small><strong id="metricThrust">0.0</strong> <em>kN</em></div><div class="metric"><small>Range to site</small><strong id="metricTarget">650.0</strong> <em>km</em></div>
+    <div class="metric"><small>Vehicle T/W</small><strong id="metricTwr">—</strong></div>
+    <div class="metric"><small>Vertical stop height</small><strong id="metricStop">—</strong> <em>m</em></div>
+    <div class="metric"><small>Ballistic coefficient</small><strong id="metricBeta">—</strong> <em>kg/m²</em></div>
+    <div class="metric"><small>Crossrange</small><strong id="metricCrossrange">0</strong> <em>m</em></div><div class="metric"><small>Crossrange V</small><strong id="metricVy">0</strong> <em>m/s</em></div><div class="metric"><small>Actual attitude tilt</small><strong id="metricAttitude">0</strong> <em>°</em></div><div class="metric"><small>Angular rate</small><strong id="metricOmega">0</strong> <em>°/s</em></div><div class="metric"><small>Pointing error</small><strong id="metricPointing">0</strong> <em>°</em></div><div class="metric"><small>Gimbal deflection</small><strong id="metricGimbal">0</strong> <em>°</em></div>
+    <div class="metric"><small>Local ground slope</small><strong id="metricSlope">—</strong> <em>deg</em></div>
+   </div>
+   <div class="section-title">Propellant <span id="fuelPct" class="value" style="float:right">100%</span></div><div class="meter cool"><span id="fuelMeter" style="width:100%"></span></div>
+   <div class="section-title">Peak heating <span id="peakHeatValue" class="value" style="float:right">0.00 MW/m²</span></div><div class="meter"><span id="heatMeter" style="width:0%"></span></div>
+   <div class="section-title">Peak dynamic pressure <span id="peakQValue" class="value" style="float:right">0 Pa</span></div><div class="meter"><span id="qMeter" style="width:0%"></span></div>
+  </section>
+  <section class="panel pad"><div class="panelhead"><h2>6-DOF state vector</h2><span class="tag good">QUATERNION</span></div>
+ <div class="smallnote" style="margin-bottom:8px">ENU coordinates in metres and m/s · body p/q/r in deg/s. Euler angles are display-only; quaternions are integrated.</div>
+ <div class="state-head">Position [E, N, U] (m)</div><div class="state-triplet"><b id="stateX">—</b><b id="stateY">—</b><b id="stateZ">—</b></div>
+ <div class="state-head">Velocity [E, N, U] (m/s)</div><div class="state-triplet"><b id="stateVx">—</b><b id="stateVy">—</b><b id="stateVz">—</b></div>
+ <div class="state-head">Quaternion [w, x, y, z]</div><div class="state-quad"><b id="stateQ0">—</b><b id="stateQ1">—</b><b id="stateQ2">—</b><b id="stateQ3">—</b></div>
+ <div class="state-head">Euler roll / pitch / yaw (°)</div><div class="state-triplet"><b id="stateRoll">—</b><b id="statePitch">—</b><b id="stateYaw">—</b></div>
+ <div class="state-head">Body rates [p, q, r] (°/s)</div><div class="state-triplet"><b id="stateP">—</b><b id="stateQ">—</b><b id="stateR">—</b></div>
+ <div class="state-head">Total body torque [Mx, My, Mz] (N·m)</div><div class="state-triplet"><b id="stateMx">—</b><b id="stateMy">—</b><b id="stateMz">—</b></div>
+ </section>
+ <section class="panel pad"><div class="panelhead"><h2>Mission event log</h2><button class="btn small soft" id="clearLogBtn">Clear view</button></div><div class="event-log" id="eventLog" aria-live="polite"></div></section>
+  <section class="panel pad"><div class="panelhead"><h2>Landing assessment</h2><span class="info-pill">AUTO-SCORED</span></div><div class="scorecard" id="scoreCard"><strong>—</strong><b>MISSION IN PROGRESS</b><p>Safe touchdown, fuel margin, heat loading, and landing accuracy determine your score.</p></div><div class="divider"></div><div class="subline"><span>Max deceleration</span><b id="assessG">—</b></div><div class="subline"><span>Touchdown V/S</span><b id="assessVz">—</b></div><div class="subline"><span>Touchdown V/H</span><b id="assessVx">—</b></div><div class="subline"><span>Site error</span><b id="assessError">—</b></div><button class="btn block small" id="reportBtn" style="margin-top:10px">↓ Generate mission report</button></section>
+ </aside>
+</div>
+<section class="settings panel" id="settings">
+ <div class="settings-header"><div><h2>Mission engineering workspace</h2><div class="smallnote">Modify configuration and apply a new simulation · all values are editable</div></div><div class="footer-actions"><button class="btn small" id="saveConfigBtn">Save to browser</button><button class="btn small" id="downloadConfigBtn">↓ Config JSON</button><button class="btn small" id="importConfigBtn">↑ Import JSON</button><input id="configFile" type="file" accept=".json,application/json" class="hide"></div></div>
+ <div class="tabs" role="tablist" id="settingsTabs"><button class="active" data-tab="vehicle">01 / VEHICLE</button><button data-tab="atmos">02 / ATMOSPHERE</button><button data-tab="mission">03 / MISSION</button><button data-tab="guidance">04 / GUIDANCE LAB</button><button data-tab="systems">05 / SYSTEMS</button><button data-tab="nav">06 / NAVIGATION</button><button data-tab="hazards">07 / TERRAIN</button><button data-tab="dynamics">08 / 6-DOF DYNAMICS</button><button data-tab="analysis">09 / ANALYSIS</button></div>
+ <div class="settings-body" id="settingsBody"></div>
+ <div class="settings-footer"><span class="smallnote" id="validationMessage">Edits apply after clicking Apply & Reset.</span><div class="footer-actions"><button class="btn" id="restoreBtn">Restore scenario defaults</button><button class="btn primary" id="applyBtn">✓ Apply & reset mission</button></div></div>
+</section>
+<div class="mobile-pilot"><div class="row-between" style="margin-bottom:6px"><span class="eyebrow">Mobile flight deck</span><span id="mobileThrottleLabel" class="smallnote">THRUST 0%</span></div><div class="pilot-grid"><button id="tiltLeft" class="btn">◀ Tilt −</button><button id="mobileThrottleBtn" class="btn primary">+10% thrust</button><button id="tiltRight" class="btn">Tilt + ▶</button></div></div>
+<footer class="notes">ARES EDL LAB · Standalone offline 6-DOF rigid-body simulator: 3D ENU translation + body-frame Euler rotation, quaternion attitude, stage-dependent inertia, aerodynamic torque, RCS and gimbal control, RK4 integration, parachute, sensors, terrain and Monte Carlo. Local tangent-plane Mars atmosphere and empirical aerothermodynamics; not a validated CFD, multibody, parachute-FSI or flight-qualified design tool. Graphics use standalone WebGL with procedural spacecraft meshes, Mars terrain and atmospheric effects (2D fallback); no external libraries or assets.</footer>
+</div>
+<div class="toast" id="toast"></div>
+<script data-simulator-runtime src="../assets/editorial/simulator-runtime/mars-1.js"></script>
+<!-- space-navigators-simulation-footer --><footer class="site-footer" id="site-footer">
+<div class="frame footer-main">
+<div class="footer-intro">
+<a class="brand" href="../index.html"><img alt="Space Navigators" height="167" src="../media/website/globeandaroundmini.PNG" width="601"/></a>
+<p class="footer-title">Spacecraft engineering</p>
+<p class="footer-description">Technical articles and interactive models by Yajur Kumar, covering spacecraft guidance, navigation, control, and orbital mechanics.</p>
+</div>
+<nav aria-label="Footer navigation" class="footer-nav">
+<div><h2>Explore</h2><ul>
+<li><a href="../articles/index.html">Article archive</a></li>
+<li><a href="../simulations/index.html">Simulations and tools</a></li>
+<li><a href="../tags/index.html">Browse all topics</a></li>
+<li><a href="../search.html">Search articles</a></li>
+</ul></div>
+<div><h2>Author</h2><ul>
+<li><a href="../about-me/index.html">About Yajur Kumar</a></li>
+<li><a href="../resume/index.html">Résumé and publications</a></li>
+<li><a href="https://www.linkedin.com/company/93378143">Space Navigators on LinkedIn</a></li>
+</ul></div>
+</nav>
+</div>
+<div class="frame footer-base">
+<small>© 2026 Space Navigators</small>
+<div class="footer-utilities"><a href="../feed.xml">RSS feed</a></div>
+<a class="footer-top" href="#simulator-top">Back to top <span aria-hidden="true">↑</span></a>
+</div>
+</footer><!-- /space-navigators-simulation-footer -->
+</body></html>

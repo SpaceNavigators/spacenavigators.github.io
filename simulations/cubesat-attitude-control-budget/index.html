@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>CubeSat attitude-control budget | Space Navigators</title>
+<link href="../../assets/editorial/favicon.png" rel="icon" sizes="192x192" type="image/png"/>
+<link href="../../assets/editorial/theme.css" rel="stylesheet"/><link href="../../assets/editorial/site.css" rel="stylesheet"/><meta content="1" name="space-navigators-section"/><meta content="max-image-preview:large" name="robots"/><link href="https://spacenavigators.com/simulations/cubesat-attitude-control-budget/" rel="canonical"/><meta content="Estimate CubeSat disturbance torques, reaction-wheel momentum storage, and magnetic unloading with an interactive attitude-control budget." name="description"/><meta content="website" property="og:type"/><meta content="https://spacenavigators.com/simulations/cubesat-attitude-control-budget/" property="og:url"/><meta content="Space Navigators" property="og:site_name"/><meta content="CubeSat attitude-control budget" property="og:title"/><meta content="Estimate CubeSat disturbance torques, reaction-wheel momentum storage, and magnetic unloading with an interactive attitude-control budget." property="og:description"/><meta content="https://spacenavigators.com/assets/editorial/simulator-previews/budget.webp" property="og:image"/><meta content="The calculated disturbance torques and reaction-wheel sizing readouts for a 3U CubeSat." property="og:image:alt"/><meta content="1135" property="og:image:width"/><meta content="659" property="og:image:height"/><meta content="summary_large_image" name="twitter:card"/><meta content="CubeSat attitude-control budget" name="twitter:title"/><meta content="Estimate CubeSat disturbance torques, reaction-wheel momentum storage, and magnetic unloading with an interactive attitude-control budget." name="twitter:description"/><meta content="https://spacenavigators.com/assets/editorial/simulator-previews/budget.webp" name="twitter:image"/><meta content="The calculated disturbance torques and reaction-wheel sizing readouts for a 3U CubeSat." name="twitter:image:alt"/><script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://spacenavigators.com/simulations/cubesat-attitude-control-budget/", "name": "CubeSat attitude-control budget", "description": "Estimate CubeSat disturbance torques, reaction-wheel momentum storage, and magnetic unloading with an interactive attitude-control budget.", "author": {"@type": "Person", "name": "Yajur Kumar", "@id": "https://spacenavigators.com/about-me/#yajur-kumar", "url": "https://spacenavigators.com/about-me/"}, "isPartOf": {"@id": "https://spacenavigators.com/#website"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Simulations and tools", "item": "https://spacenavigators.com/simulations/"}, {"@type": "ListItem", "position": 2, "name": "CubeSat attitude-control budget", "item": "https://spacenavigators.com/simulations/cubesat-attitude-control-budget/"}]}]}</script></head>
+<body><a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header" id="top" tabindex="-1"><div class="frame header-inner">
+<a class="brand" href="../../"><img alt="Space Navigators" height="167" src="../../media/website/globeandaroundmini.PNG" width="601"/></a>
+<nav aria-label="Main navigation" class="site-nav" id="site-nav"><a href="../../">Home</a><a href="../../articles/">Articles</a><a class="section-active" href="../">Simulations</a><a href="../../about-me/">About</a><a href="../../resume/">Résumé</a></nav>
+<div class="header-actions">
+<a class="header-search" href="../../search.html"><span aria-hidden="true" class="search-icon"></span>Search</a>
+<button aria-controls="site-nav" aria-expanded="false" class="menu-toggle" hidden="" type="button">Menu</button>
+</div>
+</div></header><main id="main" tabindex="-1"><header class="sim-guide-hero"><div class="frame sim-guide-hero-inner sim-guide-hero-illustrated">
+<div class="sim-guide-intro">
+<nav aria-label="Breadcrumb" class="breadcrumbs"><a href="../">Simulations and tools</a></nav>
+<p class="eyebrow">Dynamics and engineering tools</p>
+<h1>CubeSat attitude-control budget</h1>
+<p class="sim-guide-deck">Estimate disturbance torques, reaction-wheel momentum buildup, and magnetic unloading for a CubeSat. Use the dashboard and trade studies to compare first-pass sizing assumptions.</p>
+<a class="button button--solid sim-launch" href="../../media/files/aocs_budget.html">Open tool</a>
+</div><figure class="sim-guide-preview"><img alt="The calculated disturbance torques and reaction-wheel sizing readouts for a 3U CubeSat." decoding="async" height="659" src="../../assets/editorial/simulator-previews/budget.webp" width="1135"/></figure>
+</div></header>
+<dialog aria-labelledby="sim-launch-status" class="sim-launch-screen" id="sim-launch-screen">
+<div class="sim-launch-card">
+<img alt="Space Navigators" height="167" src="../../media/website/globeandaroundmini.PNG" width="601"/>
+<p id="sim-launch-status">Opening tool…</p>
+</div>
+</dialog>
+<div class="frame sim-guide-layout">
+<div class="sim-guide-body">
+<section aria-labelledby="model-heading" class="sim-guide-model">
+<h2 id="model-heading">Model and dynamics</h2><div><h3>Disturbance torques</h3><p>Aerodynamic drag, solar pressure, gravity gradients, and a residual magnetic dipole can create torque on a spacecraft. Geometry and lever arms determine how translational forces contribute to the torque budget.</p></div><div><h3>Torque versus momentum storage</h3><p>A reaction wheel can deliver torque immediately, but sustained disturbance rejection builds stored angular momentum over time. Magnetorquers exchange momentum with the environment by applying torque perpendicular to the local magnetic field.</p><p class="sim-equation"><code>τₘ = m × B</code></p></div><div><h3>Lever arms and accumulated momentum</h3><p>A force through the centre of mass produces no moment about that point. Moving the centre of pressure changes the disturbance moment. Under a steady disturbance, required momentum storage grows roughly in proportion to its duration.</p><p class="sim-equation"><code>τ = r × F,   ΔH ≈ τΔt</code></p></div>
+</section>
+<section aria-labelledby="experiment-heading" class="sim-guide-steps">
+<h2 id="experiment-heading">Run an experiment</h2><ol><li>Choose a CubeSat size preset and select Calculate budget to see the contributions to the torque budget.</li><li>Change the altitude or pressure offset and compare the disturbance contributions and the Altitude trade plot.</li><li>Open Wheel saturation and compare the five-orbit momentum trace with the selected wheel capacity. Change the capacity and recalculate from the same baseline.</li></ol>
+<div class="sim-guide-observation"><h3>What to watch</h3><p>A system can have enough instantaneous torque and still saturate its wheels. Compare both the torque margin and the momentum history.</p></div>
+<div class="sim-guide-followup"><h3>Compare another case</h3><p>Hold the wheel selection fixed and compare two assumed centre-of-pressure offsets. Use the disturbance breakdown and momentum plot to connect the lever arm to sizing.</p></div>
+</section>
+<section aria-labelledby="readout-heading" class="sim-guide-readouts">
+<h2 id="readout-heading">Read the results</h2><dl><div><dt>Disturbance breakdown</dt><dd>Compare the contributions before and after each geometry or orbit change to identify which assumption drives the budget.</dd></div><div><dt>Torque margin</dt><dd>Treat peak torque separately from stored momentum. The wheel may have enough instantaneous authority while accumulating too much momentum during a run.</dd></div><div><dt>Momentum history</dt><dd>Compare the growing demand with the selected wheel capacity. Read the separate dipole estimate as an ideal-alignment unloading requirement.</dd></div></dl>
+</section>
+</div>
+<aside aria-label="Scope and references" class="sim-guide-sidebar">
+<section><h2>Scope</h2><p>This is a first-pass budget based on simplified disturbances and orbit assumptions. The five-orbit history starts at zero wheel momentum and assumes constant drag without unloading. Magnetic unloading is a separate estimate for ideal alignment.</p></section>
+<section><h2>Further reading</h2><ul><li><a href="../../a-real-world-guide-to-cubesat-sensor-and-actuator-selection/">Choosing CubeSat sensors and actuators</a></li><li><a href="https://www.nasa.gov/smallsat-institute/sst-soa/guidance-navigation-and-control/">NASA Small Spacecraft GNC reference</a></li></ul></section>
+</aside>
+</div></main><footer class="site-footer" id="site-footer">
+<div class="frame footer-main">
+<div class="footer-intro">
+<a class="brand" href="../../"><img alt="Space Navigators" height="167" src="../../media/website/globeandaroundmini.PNG" width="601"/></a>
+<p class="footer-title">Spacecraft engineering</p>
+<p class="footer-description">Technical articles and interactive models by Yajur Kumar, covering spacecraft guidance, navigation, control, and orbital mechanics.</p>
+</div>
+<nav aria-label="Footer navigation" class="footer-nav">
+<div><h2>Explore</h2><ul>
+<li><a href="../../articles/">Article archive</a></li>
+<li><a href="../">Simulations and tools</a></li>
+<li><a href="../../tags/index.html">Browse all topics</a></li>
+<li><a href="../../search.html">Search articles</a></li>
+</ul></div>
+<div><h2>Author</h2><ul>
+<li><a href="../../about-me/">About Yajur Kumar</a></li>
+<li><a href="../../resume/">Résumé and publications</a></li>
+<li><a href="https://www.linkedin.com/company/93378143">Space Navigators on LinkedIn</a></li>
+</ul></div>
+</nav>
+</div>
+<div class="frame footer-base">
+<small>© 2026 Space Navigators</small>
+<div class="footer-utilities"><a href="../../feed.xml">RSS feed</a></div>
+<a class="footer-top" href="#top">Back to top <span aria-hidden="true">↑</span></a>
+</div>
+</footer><script defer="" src="../../assets/editorial/site.js"></script></body></html>

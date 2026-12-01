@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en" class="sn-simulator sn-sim--slosh">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#090f1d"><title>Propellant slosh - Space Navigators</title>
+<style>
+:root{--bg:#080f1b;--panel:#111c2b;--panel2:#162436;--stroke:#293c51;--line:#203248;--text:#e9f4ff;--muted:#96a9bd;--cyan:#4cdded;--blue:#6c9eff;--orange:#ffb665;--pink:#e99cff;--good:#74e4b2;--red:#ff8398;--radius:14px}
+*{box-sizing:border-box}body{margin:0;color:var(--text);font:13px/1.45 var(--sn-sans, 'Segoe UI', system-ui, sans-serif);background:radial-gradient(ellipse at 68% -12%,#1a2d4b 0,transparent 50%),var(--bg);min-height:100vh}button,select,input{font:inherit}button,select{color:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--cyan);outline-offset:2px} .top{display:flex;align-items:center;gap:14px;padding:13px 20px;border-bottom:1px solid #263447;background:rgba(9,16,28,.94);position:sticky;top:0;z-index:5;backdrop-filter:blur(15px)}.logo{border:1px solid #4c7184;background:#132f3b;color:var(--cyan);width:35px;height:35px;border-radius:10px;display:grid;place-items:center;font-weight:900;font-size:23px}.brand{min-width:170px}.brand strong{font-weight:800;font-size:17px;letter-spacing:2.3px}.brand small{display:block;font-size:10px;color:var(--muted);letter-spacing:1.15px}.spacer{flex:1}.tag{font-size:10px;font-weight:750;letter-spacing:1.05px;color:#a4def0;border:1px solid #345161;background:#102532;border-radius:20px;padding:5px 10px}.top-actions{display:flex;gap:7px;align-items:center}.btn{border:1px solid #38506b;background:#1b2b40;border-radius:9px;padding:8px 12px;font-weight:750;transition:background .15s;white-space:nowrap}.btn:hover{background:#2a4058}.btn.primary{background:#48cbdb;color:#06141e;border-color:transparent}.btn.primary:hover{background:#76e8f4}.btn.warn{border-color:#705244;color:#ffd2a4;background:#362b2d}.btn.tiny{padding:6px 9px;font-size:11px}.btn.active{border-color:var(--cyan);color:var(--cyan);background:#153947}.workspace{max-width:1680px;margin:0 auto;display:grid;grid-template-columns:324px minmax(0,1fr);gap:16px;padding:16px}.panel{border:1px solid var(--stroke);background:linear-gradient(155deg,rgba(23,36,54,.96),rgba(13,24,39,.96));border-radius:var(--radius);box-shadow:0 10px 30px #0002;min-width:0;overflow:hidden}.controls{display:flex;flex-direction:column;gap:12px;align-self:start}.panel-title{display:flex;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:12px 15px;font-size:12px;font-weight:800;letter-spacing:1.15px;text-transform:uppercase}.panel-title .sub{font-size:10px;color:var(--muted);font-weight:600;letter-spacing:0;text-transform:none}.settings{padding:13px 14px}.settings details{border-top:1px solid #253448;padding:8px 0}.settings details:first-child{border-top:0}.settings summary{cursor:pointer;list-style:none;font-weight:780;letter-spacing:.25px;padding:5px 1px 7px;color:#d4e8fb}.settings summary::-webkit-details-marker{display:none}.settings summary:after{content:'⌄';float:right;color:var(--cyan)}.settings details[open] summary:after{content:'⌃'}.field{margin:9px 0 13px}.field-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:4px;gap:8px}.field-head label{font-size:12px;color:#bfd0e3}.value{color:var(--cyan);font-weight:760;font-variant-numeric:tabular-nums}.field input[type=range]{width:100%;height:5px;accent-color:var(--cyan);cursor:pointer}.field select,.field input[type=number]{background:#0a1727;border:1px solid #34506b;width:100%;border-radius:8px;padding:9px;color:var(--text)}.field .hint{font-size:10.5px;color:#8097ad;margin-top:3px}.check{display:flex;gap:9px;align-items:center;margin:10px 0;color:#c6d5e7;font-size:12px}.check input{accent-color:var(--cyan);width:15px;height:15px}.btn-row{display:flex;flex-wrap:wrap;gap:7px}.settings .btn{flex:1}.main{min-width:0;display:flex;flex-direction:column;gap:14px}.summary{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.stat{padding:12px 13px;min-width:0}.stat .k{font-size:10px;letter-spacing:.8px;color:#99afc4;text-transform:uppercase;font-weight:750}.stat .n{font-size:clamp(17px,2.1vw,25px);font-weight:790;letter-spacing:-.7px;margin-top:3px;font-variant-numeric:tabular-nums;white-space:nowrap}.stat .u{font-size:10.5px;color:#8da5be}.stat .n.cyan{color:var(--cyan)}.stat .n.orange{color:var(--orange)}.stat .n.pink{color:var(--pink)}.viz{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(295px,.88fr);gap:13px}.visual{min-width:0}.visual-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px 0}.eyebrow{font-size:10px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;font-weight:800}.h-title{font-size:14px;font-weight:770;margin-top:2px}.led{display:flex;align-items:center;gap:6px;color:var(--good);font-weight:750;font-size:11px}.led i{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 13px currentColor}.canvas-wrap{position:relative;padding:3px 7px 0}.canvas-wrap canvas{width:100%;display:block;height:355px}.canvas-wrap.small canvas{height:270px}.canvas-foot{display:flex;align-items:center;justify-content:space-around;gap:8px;border-top:1px solid #24374b;padding:10px 12px;color:#a7c0d4;font-size:11px}.canvas-foot strong{color:#eef9ff}.model-info{border-top:1px solid var(--line);padding:10px 14px;color:#9bb3c9;font-size:11px;min-height:75px}.model-info strong{color:var(--cyan)}.controlbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:11px 14px;border-top:1px solid var(--stroke)}.controlbar .separate{flex:1}.pill{padding:6px 9px;border:1px solid #315068;border-radius:20px;background:#132437;font-size:11px;color:#b5cde1}.pill strong{color:#fff}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--stroke);border-top:1px solid var(--stroke)}.mini{background:#122033;padding:9px 12px}.mini .k{font-size:10px;color:#8eaac1}.mini .n{font-size:14px;font-variant-numeric:tabular-nums;font-weight:800;margin-top:2px}.chart-area{display:grid;grid-template-columns:1fr 1fr;gap:12px}.chart-card{min-width:0}.chart-top{display:flex;align-items:center;justify-content:space-between;padding:11px 13px 2px}.chart-top .h-title{font-size:12px}.plot{display:block;width:100%;height:175px}.exercise{display:flex;gap:13px;align-items:center;padding:14px 16px}.exercise .icon{font-size:27px;flex:none}.exercise .title{font-size:12px;font-weight:780}.exercise .desc{font-size:11px;color:#9fb4c8;margin-top:2px}.exercise .progress{height:6px;background:#1d334a;border-radius:12px;overflow:hidden;margin-top:7px}.exercise .fill{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--cyan));transition:width .2s}.score{font-size:25px;font-weight:850;color:var(--cyan);font-variant-numeric:tabular-nums;flex:none}.footer{font-size:11px;color:#7e96ab;padding:4px 3px 10px}.dialog-backdrop{display:none;position:fixed;inset:0;background:#000b;z-index:10;justify-content:center;align-items:center;padding:15px}.dialog-backdrop.open{display:flex}.dialog{max-width:670px;width:100%;max-height:90vh;overflow:auto;background:#152437;border:1px solid #38526c;border-radius:15px;padding:22px;box-shadow:0 35px 90px #0008}.dialog h2{margin:0 0 8px;font-size:19px}.dialog p,.dialog li{color:#afc3d5;line-height:1.65}.dialog code{background:#091725;color:#8fe6f0;padding:2px 5px}.dialog pre{overflow:auto;padding:12px;background:#0b1b2a;color:#bce9ee;border-radius:8px;font-size:11px}.dialog-head{display:flex;justify-content:space-between;align-items:center}.error{font-size:11px;color:var(--red);padding:6px 0}.mode-icon{color:var(--cyan);font-size:13px}.stepper{display:flex;gap:6px;flex-wrap:wrap}.legend-line{display:inline-block;width:17px;height:3px;background:var(--cyan);vertical-align:middle;margin-right:6px;border-radius:4px}.legend-line.pink{background:var(--pink)}
+@media(max-width:1090px){.workspace{grid-template-columns:295px 1fr;gap:10px;padding:10px}.viz{grid-template-columns:1fr}.visual .canvas-wrap canvas{height:310px}.visual .canvas-wrap.small canvas{height:240px}.summary{grid-template-columns:repeat(5,1fr)}.stat{padding:9px}.stat .n{font-size:18px}}@media(max-width:740px){.workspace{display:flex;flex-direction:column}.main{order:0}.controls{order:1}.top{padding:10px 12px;gap:8px}.brand{min-width:0}.brand strong{font-size:15px;letter-spacing:1.2px}.brand small{font-size:8px}.tag{display:none}.top-actions{gap:5px}.top-actions .btn{padding:7px;font-size:11px}.summary{grid-template-columns:repeat(3,1fr)}.summary .stat:nth-child(n+4){grid-column:span 1}.stat .n{font-size:21px}.viz{grid-template-columns:1fr}.chart-area{grid-template-columns:1fr}.canvas-wrap canvas{height:300px}.metrics{grid-template-columns:repeat(2,1fr)}.exercise{padding:12px}.controls .panel{width:100%}.settings details:not([open]){padding:4px 0}}@media(min-width:741px) and (max-height:650px){.controls{max-height:calc(100vh - 95px);overflow:auto;scrollbar-width:thin}.top{padding:8px 15px}.canvas-wrap canvas{height:245px!important}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+/* Multi-tank extension */
+.tank-list{display:flex;flex-direction:column;gap:7px;margin:10px 0}
+.tank-item{width:100%;border:1px solid #30475c;background:#0b1929;color:#d7e6f4;border-radius:10px;padding:9px;display:flex;gap:9px;align-items:center;text-align:left;cursor:pointer;min-width:0}
+.tank-item.sel{border-color:var(--cyan);background:#153344;box-shadow:inset 3px 0 var(--cyan)}
+.tank-item.off{opacity:.56}.tank-item .dot{width:10px;height:10px;flex:none;border-radius:3px;background:var(--tank-color,#4cdded)}
+.tank-item .tank-main{flex:1;min-width:0}.tank-item .tank-name{display:block;font-weight:770;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tank-item .tank-sub{display:block;color:#8fa9be;font-size:10px;margin-top:2px}
+.tank-item .enable-wrap{display:flex;align-items:center;gap:4px;color:#91aabe;font-size:10px}.tank-item .enable-wrap input{accent-color:var(--cyan)}
+.tank-buttons{display:flex;gap:6px;flex-wrap:wrap}.tank-buttons .btn{flex:1}
+.tank-note{font-size:10.5px;color:#8ba9c0;margin:8px 0}.inputfield{display:flex;flex-direction:column;gap:4px;margin:9px 0 12px}
+.inputfield label{color:#bed3e7;font-size:12px}.inputfield input,.inputfield select{background:#0a1727;border:1px solid #34506b;border-radius:8px;padding:9px;color:var(--text);width:100%;min-width:0}
+.inputpair{display:grid;grid-template-columns:1fr 1fr;gap:9px}.inputpair .inputfield{margin:5px 0}
+.pills-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:5px}
+.table-wrap{overflow:auto;width:100%;-webkit-overflow-scrolling:touch}.tank-table{border-collapse:collapse;width:100%;font-size:11px;white-space:nowrap}
+.tank-table th,.tank-table td{padding:10px 12px;text-align:right;border-bottom:1px solid #26394d;font-variant-numeric:tabular-nums}.tank-table th:first-child,.tank-table td:first-child{text-align:left}
+.tank-table th{color:#9db9d0;font-weight:700;background:#132338}.tank-table tr{cursor:pointer}.tank-table tbody tr:hover{background:#1b3447}.tank-table tbody tr.sel{background:#173d4d}.tank-table td:first-child{font-weight:730}
+.plot-scope{background:#102237;border:1px solid #34546a;color:#d5ebf6;padding:6px 8px;border-radius:7px;font-size:11px;max-width:150px}
+.total-strip{padding:10px 13px;border-top:1px solid #293d50;display:flex;flex-wrap:wrap;gap:8px 18px;color:#9bb8c9;font-size:11px}.total-strip strong{color:#e5faff}
+#tankName{font-weight:760}.tank-toolbar{display:flex;justify-content:space-between;align-items:center;gap:9px;flex-wrap:wrap;margin:4px 0}
+@media(max-width:740px){.tank-table th,.tank-table td{padding:9px 10px}.tank-buttons .btn{font-size:11px}.plot-scope{width:100%}.inputpair{grid-template-columns:1fr 1fr}}
+</style>
+<meta name="robots" content="noindex, follow">
+<link data-space-navigators-simulator rel="stylesheet" href="../assets/editorial/simulators.css">
+</head><body><!-- space-navigators-simulation-nav --><a class="sn-sim-skip" href="#simulator-workspace">Skip to controls</a>
+<div class="sn-simbar" id="simulator-top" tabindex="-1" role="banner">
+  <a class="sn-sim-brand" href="../index.html">
+    <img src="../media/website/globeandaroundmini.PNG" width="601" height="167" alt="Space Navigators">
+  </a>
+  <div class="sn-sim-heading">
+    <p>Dynamics and engineering tools</p>
+    <h1>Propellant slosh</h1>
+  </div>
+  <div class="sn-sim-tools">
+    <nav class="sn-sim-links" aria-label="Simulator navigation">
+      <a href="../simulations/index.html"><span class="sn-sim-link-wide">Simulations</span><span class="sn-sim-link-compact">Library</span></a>
+      <a href="../simulations/propellant-slosh/index.html" class="sn-sim-overview">Overview</a>
+    </nav>
+    <button class="sn-sim-fullscreen" type="button" hidden>
+      <span class="sn-sim-fullscreen-icon" aria-hidden="true">⛶</span><span class="sn-sim-fullscreen-label">Full screen</span>
+    </button>
+    <p class="sn-sim-toolbar-status" role="status" hidden></p>
+  </div>
+</div>
+<span id="simulator-workspace" tabindex="-1"></span>
+<script src="../assets/editorial/simulator-toolbar.js" defer></script><!-- /space-navigators-simulation-nav -->
+
+<header class="top"><div class="logo">≈</div><div class="brand"><strong>Propellant slosh</strong><small>Launch vehicle dynamics</small></div><span class="tag">Mechanical analogue model</span><div class="spacer"></div><div class="top-actions"><button class="btn tiny" id="helpBtn">Guide</button><button class="btn tiny" id="resetTop">Reset</button><button class="btn primary" id="playTop">Ⅱ Pause</button></div></header>
+<div class="workspace">
+<aside class="controls">
+  <section class="panel"><div class="panel-title">Experiment configuration <span class="sub">Live-editable</span></div><div class="settings">
+  <div class="field"><div class="field-head"><label for="scenario">Scenario</label></div><select id="scenario"><option value="liftoff">Liftoff / initial ascent</option><option value="maxq">Max-Q / lateral buffeting</option><option value="upper">Upper-stage low acceleration</option><option value="resonance">Resonant excitation challenge</option><option value="free">Free-decay / damping test</option><option value="depletion">Propellant depletion test</option><option value="custom">Custom configuration</option></select></div>
+
+  <details open id="fleetDetails"><summary><span class="mode-icon">▣</span> Tank manager · <span id="tankCount">1 tank</span></summary>
+    <div class="tank-list" id="tankList" aria-label="Tank selection and enable controls"></div>
+    <div class="tank-buttons"><button class="btn tiny primary" id="addTank" type="button">＋ Add tank</button><button class="btn tiny" id="duplicateTank" type="button">⧉ Duplicate</button><button class="btn tiny warn" id="removeTank" type="button">✕ Remove</button></div>
+    <div class="tank-note">Select a tank to edit it below. Each tank has independent modal dynamics. Disabled tanks are excluded from vehicle loads.</div>
+  </details>
+  <details open><summary><span class="mode-icon">◈</span> Selected tank · mechanical analog</summary>
+  <div class="field"><div class="field-head"><label for="model">Select model</label></div><select id="model"><option value="pendulum">Single equivalent pendulum</option><option value="spring">Mass–spring–damper</option><option value="multi">Two-mode pendulums</option><option value="convective">Impulsive + convective mass</option><option value="hybrid">Hybrid pendulum + spring</option></select></div>
+  <label class="check"><input id="autoMass" type="checkbox" checked> Calculate modal mass for cylindrical tanks</label>
+  <div class="field" id="manualMassField"><div class="field-head"><label for="sloshFrac">Prescribed participating mass</label><output id="sloshFracVal" class="value"></output></div><input id="sloshFrac" type="range" min="0" max="95" step="1" value="16"><div class="hint">Use a measured or assumed fraction when modal data for this geometry is unavailable.</div></div>
+  <div class="field"><div class="field-head"><label for="damping">Baseline modal damping ratio</label><output id="dampingVal" class="value"></output></div><input id="damping" type="range" min="0.2" max="20" step="0.2" value="1.4"></div>
+  <label class="check"><input id="manualFreq" type="checkbox"> Override dispersion-based frequency</label>
+  <div class="field" id="freqField"><div class="field-head"><label for="naturalFreq">Mode 1 natural frequency</label><output id="naturalFreqVal" class="value"></output></div><input id="naturalFreq" type="range" min="0.05" max="3.0" step="0.01" value="0.55"></div>
+  </details>
+  <details open><summary><span class="mode-icon">⬡</span> Selected tank · geometry & liquid</summary>
+  <div class="inputfield"><label for="tankName">Tank name</label><input id="tankName" maxlength="38" type="text" value="LOX tank" placeholder="Tank name"></div>
+  <div class="inputfield"><label for="propellant">Liquid preset</label><select id="propellant"><option value="lox">Liquid oxygen (LOX)</option><option value="rp1">RP-1 / kerosene</option><option value="lch4">Liquid methane</option><option value="lh2">Liquid hydrogen</option><option value="water">Water / test liquid</option><option value="ethanol">Ethanol</option><option value="custom">Custom liquid</option></select></div>
+  <div class="field"><div class="field-head"><label for="geometry">Tank profile</label></div><select id="geometry"><option value="cylinder">Cylindrical</option><option value="sphere">Spherical (approx.)</option><option value="cone">Conical (approx.)</option><option value="ellipsoid">Ellipsoidal (approx.)</option></select></div>
+  <div class="field"><div class="field-head"><label for="radius">Tank internal radius</label><output id="radiusVal" class="value"></output></div><input id="radius" type="range" min="0.2" max="5.0" step="0.05" value="1.7"></div>
+  <div class="field"><div class="field-head"><label for="height">Tank height</label><output id="heightVal" class="value"></output></div><input id="height" type="range" min="0.5" max="30" step="0.1" value="7"></div>
+  <div class="field"><div class="field-head"><label for="fill">Initial fill by volume</label><output id="fillVal" class="value"></output></div><input id="fill" type="range" min="0" max="100" step="1" value="72"></div>
+  <div class="inputfield"><label for="drainRate">Withdrawal rate (kg/s)</label><input id="drainRate" type="number" min="0" max="100000" step="any" value="0"><div class="hint">A constant withdrawal rate applies while the tank is enabled and contains liquid. Changing the configuration restarts the run.</div></div>
+  <div class="field"><div class="field-head"><label for="density">Liquid density</label><output id="densityVal" class="value"></output></div><input id="density" type="range" min="50" max="1600" step="1" value="1010"></div>
+  <div class="inputpair">
+   <div class="inputfield"><label for="viscosity">Dynamic viscosity (mPa·s)</label><input id="viscosity" type="number" min="0.001" max="5000" step="0.01" value="0.2"></div>
+   <div class="inputfield"><label for="surfaceTension">Surface tension (mN/m)</label><input id="surfaceTension" type="number" min="0" max="500" step="0.1" value="13"></div>
+   <div class="inputfield"><label for="temperature">Reference temperature (K)</label><input id="temperature" type="number" min="2" max="500" step="0.5" value="90"></div>
+   <div class="inputfield"><label for="posZ">Axial Z from CG (m)</label><input id="posZ" type="number" min="-100" max="100" step="0.1" value="6"></div>
+   <div class="inputfield"><label for="posX">Lateral X from CG (m)</label><input id="posX" type="number" min="-20" max="20" step="0.1" value="0"></div>
+   <div class="inputfield"><label for="posY">Out-of-plane Y (m)</label><input id="posY" type="number" min="-20" max="20" step="0.1" value="0"></div>
+  </div><div class="tank-note">Coordinates use the supplied vehicle reference origin. The solver uses X and Z for planar loads. Y and temperature are recorded in the setup. Enter density, viscosity, and surface tension for the temperature of interest.</div>
+  <div class="field"><div class="field-head"><label for="baffles">Number of annular baffles</label><output id="bafflesVal" class="value"></output></div><input id="baffles" type="range" min="0" max="8" step="1" value="2"></div>
+  <div class="field"><div class="field-head"><label for="baffleWidth">Baffle radial width / tank radius</label><output id="baffleWidthVal" class="value"></output></div><input id="baffleWidth" type="range" min="5" max="48" step="1" value="25"><div class="hint">Illustrative depth-weighted damping law, not validated test data.</div></div>
+  </details>
+  <details open><summary><span class="mode-icon">↝</span> Excitation & flight</summary>
+  <div class="field"><div class="field-head"><label for="drive">Lateral disturbance</label></div><select id="drive"><option value="sine">Sinusoidal buffeting</option><option value="chirp">Frequency sweep (35 s)</option><option value="step">Constant lateral step</option><option value="burst">Repeated gust bursts</option><option value="free">Free vibration (no input)</option></select></div>
+  <div class="field"><div class="field-head"><label for="amplitude">Lateral acceleration amplitude</label><output id="amplitudeVal" class="value"></output></div><input id="amplitude" type="range" min="0" max="5" step="0.05" value="0.85"></div>
+  <div class="field"><div class="field-head"><label for="driveFreq">Driving frequency</label><output id="driveFreqVal" class="value"></output></div><input id="driveFreq" type="range" min="0.05" max="3" step="0.01" value="0.55"></div>
+  <div class="field" id="sweepField"><div class="field-head"><label for="sweepEnd">Sweep final frequency</label><output id="sweepEndVal" class="value"></output></div><input id="sweepEnd" type="range" min="0.1" max="4" step="0.05" value="1.6"></div>
+  <div class="field"><div class="field-head"><label for="axialG">Effective axial acceleration</label><output id="axialGVal" class="value"></output></div><input id="axialG" type="range" min="0.1" max="5" step="0.1" value="1.6"></div>
+  <label class="check"><input type="checkbox" id="pitchEnabled" checked> Include prescribed pitch acceleration</label>
+  <div class="field" id="pitchField"><div class="field-head"><label for="pitchAmp">Pitch oscillation amplitude</label><output id="pitchAmpVal" class="value"></output></div><input id="pitchAmp" type="range" min="0" max="3" step="0.1" value="0.3"></div>
+  </details>
+  <details><summary><span class="mode-icon">⚒</span> Experiments & data</summary>
+  <div class="field"><div class="field-head"><label for="challenge">Challenge</label></div><select id="challenge"><option value="stability">Minimize slosh displacement</option><option value="torque">Protect attitude control</option><option value="baffle">Baffle design test</option></select></div>
+  <div class="field"><div class="field-head"><label for="speed">Simulation speed</label></div><select id="speed"><option value="0.25">0.25× slow motion</option><option value="0.5">0.5×</option><option value="1" selected>1× real time</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select></div>
+  <div class="btn-row"><button class="btn tiny" id="exportCsv">↓ CSV telemetry</button><button class="btn tiny" id="saveConfig">↓ Save setup</button><button class="btn tiny" id="loadConfig">↑ Load setup</button></div><input type="file" id="fileIn" accept=".json,application/json" hidden><div class="hint" style="margin-top:8px">Export aggregate and per-tank telemetry at 25 Hz. JSON saves all tank definitions and flight excitation.</div>
+  </details>
+  </div></section>
+</aside>
+<main class="main">
+ <section class="summary">
+ <div class="panel stat"><div class="k">Sim time</div><div class="n" id="timeStat">0.0 <span class="u">s</span></div><div class="u">fixed-step RK4</div></div>
+ <div class="panel stat"><div class="k">Selected tank f₁</div><div class="n cyan" id="freqStat">—</div><div class="u">first antisymmetric mode</div></div>
+ <div class="panel stat"><div class="k">Selected tank shift</div><div class="n" id="shiftStat">—</div><div class="u">equiv. lateral mass motion</div></div>
+ <div class="panel stat"><div class="k">Combined slosh reaction</div><div class="n orange" id="forceStat">—</div><div class="u">dynamic lateral component</div></div>
+ <div class="panel stat"><div class="k">Vehicle pitch moment</div><div class="n pink" id="torqueStat">—</div><div class="u">all active tanks · approx.</div></div>
+ </section>
+ <section class="viz">
+ <div class="panel visual"><div class="visual-header"><div><div class="eyebrow">01 · Multi-tank vehicle cutaway</div><div class="h-title">Independent slosh response by tank</div></div><div class="led" id="runLed"><i></i><span>RUNNING</span></div></div><div class="canvas-wrap"><canvas id="tankCanvas" aria-label="Animated launch vehicle tank containing sloshing propellant"></canvas></div><div class="canvas-foot"><span>Selected mass: <strong id="liquidMass">—</strong></span><span>Selected fill: <strong id="fillRead">—</strong></span><span>Axial: <strong id="axialRead">—</strong></span></div><div class="controlbar"><button class="btn tiny primary" id="addTankQuick">＋ Tank</button><button class="btn tiny" id="kickLeft">← Left gust</button><button class="btn tiny" id="kickRight">Right gust →</button><button class="btn tiny" id="kickOff" title="Remove lateral and pitch forcing while retaining the current tank state">Free decay</button><button class="btn tiny" id="pinTrace">⌖ Pin reference</button><div class="separate"></div><span class="pill" id="resonancePill">Resonance: —</span></div></div>
+ <div class="panel visual"><div class="visual-header"><div><div class="eyebrow">02 · Selected tank mechanical analog</div><div class="h-title" id="schematicName">Pendulum analog</div></div><span class="pill" id="dampingPill">ζ —</span></div><div class="canvas-wrap small"><canvas id="modelCanvas" aria-label="Animated schematic of the equivalent sloshing mechanical analog"></canvas></div><div class="model-info" id="modelExplanation"></div><div class="metrics"><div class="mini"><div class="k">Convective mass</div><div class="n" id="massConv">—</div></div><div class="mini"><div class="k">Effective length</div><div class="n" id="lengthEq">—</div></div><div class="mini"><div class="k">Modal period</div><div class="n" id="periodEq">—</div></div><div class="mini"><div class="k">Liquid energy</div><div class="n" id="energyEq">—</div></div></div></div>
+ </section>
+ <section class="panel slosh-depletion" aria-labelledby="depletion-title">
+  <div class="slosh-depletion-heading">
+   <div><h2 id="depletion-title">Propellant depletion test</h2><p id="depletionContext">Compare the mass remaining in a cylindrical tank with the constant-flow prediction.</p></div>
+   <button class="btn" id="runDepletionTest" type="button">Run depletion test</button>
+  </div>
+  <div id="depletionReadout" hidden>
+   <dl class="slosh-depletion-grid">
+    <div><dt>Initial mass</dt><dd id="depletionInitial">—</dd></div>
+    <div><dt>Remaining</dt><dd id="depletionRemaining">—</dd></div>
+    <div><dt>Withdrawn</dt><dd id="depletionWithdrawn">—</dd></div>
+    <div><dt>Expected remaining</dt><dd id="depletionExpected">—</dd></div>
+   </dl>
+   <p id="depletionStatus"></p>
+  </div>
+ </section>
+ <section class="panel slosh-notes" aria-labelledby="slosh-notes-title">
+  <h2 id="slosh-notes-title">Test bench notes</h2>
+  <p>Each tank is integrated with fixed-step RK4. During drainage, the solver updates the liquid depth, centroid, modal mass, and frequency as the remaining mass changes. Cylindrical modal masses use a flat-bottom tank solution. Other profiles use local cylindrical frequency estimates and a prescribed modal mass fraction.</p>
+  <p>The model assumes a planar free surface and prescribed withdrawal. It approximates viscous and baffle damping. The load estimates exclude drain jets, rotary slosh, and coupled vehicle motion. <a href="https://ntrs.nasa.gov/citations/20210000785">Read the cylindrical model derivation</a>.</p>
+ </section>
+ <section class="panel" aria-label="Individual tank telemetry"><div class="panel-title"><span>Tank-by-tank telemetry</span><span class="sub">Tap a row to select</span></div><div class="table-wrap"><table class="tank-table"><thead><tr><th>Tank</th><th>Propellant</th><th>Mass (t)</th><th>Fill (%)</th><th>f₁ (Hz)</th><th>ζ (%)</th><th>Shift (m)</th><th>Slosh F (kN)</th><th>Pitch M (kN·m)</th></tr></thead><tbody id="tankTableBody"></tbody></table></div><div class="total-strip" id="fleetTotals"></div></section>
+ <section class="panel" style="padding:9px 13px;display:flex;align-items:center;gap:9px;flex-wrap:wrap"><strong style="font-size:11px;color:#bed2e5">Graph signals:</strong><select id="plotScope" class="plot-scope"><option value="total">All enabled tanks</option><option value="selected">Selected tank only</option></select><span class="sub" style="font-size:10.5px;color:#9db4ca">Reference comparison follows the plotted scope at pin time.</span></section>
+ <section class="chart-area"><div class="panel chart-card"><div class="chart-top"><div><div class="eyebrow">03 · Structural loading</div><div class="h-title">Slosh reaction force <span style="color:var(--muted);font-size:10px">(kN)</span></div></div><span style="color:var(--cyan);font-size:11px">━ reaction <span class="comparisonLegend" style="color:#94a6b9"></span></span></div><canvas class="plot" id="forcePlot" aria-label="Slosh reaction force versus time"></canvas></div><div class="panel chart-card"><div class="chart-top"><div><div class="eyebrow">04 · Flight dynamics coupling</div><div class="h-title">Vehicle pitch moment <span style="color:var(--muted);font-size:10px">(kN·m)</span></div></div><span style="color:var(--pink);font-size:11px">━ moment <span class="comparisonLegend" style="color:#94a6b9"></span></span></div><canvas class="plot" id="torquePlot" aria-label="Equivalent pitch torque versus time"></canvas></div></section>
+ <section class="panel exercise"><div class="icon">🎯</div><div style="flex:1;min-width:0"><div class="title" id="challengeTitle">Slosh stability challenge</div><div class="desc" id="challengeText">Keep normalized free-surface motion below the threshold.</div><div class="progress"><div class="fill" id="challengeProgress"></div></div></div><div class="score"><span id="scoreStat">0</span><span style="font-size:11px;color:#8db0c5"> / 100</span></div></section>
+ <div class="footer">Slosh force is the change in lateral reaction relative to rigidly carried liquid. The pitch moment combines the rigid load at the liquid centroid with the incremental modal reactions about the supplied vehicle reference.</div>
+</main></div>
+<div class="dialog-backdrop" id="helpModal" role="dialog" aria-modal="true" aria-label="Simulator guide"><div class="dialog">
+ <div class="dialog-head"><h2>How to use Propellant slosh</h2><button class="btn tiny" id="closeHelp">✕ Close</button></div>
+ <p>Select a tank in the cutaway, table, or Tank manager. Set its geometry, initial fill, and analog. Use the gust buttons to excite the liquid, or select a frequency sweep or a free-decay scenario.</p>
+ <p><strong>Depletion test.</strong> The preset puts water in a 1.2 m tall cylindrical tank with radius 0.5 m, initial fill 80%, and withdrawal rate 35 kg/s. Compare the remaining mass with <code>max(0, initial mass − rate × time)</code>. Reset restarts the run with the initial fill. Set a withdrawal rate on any enabled tank to try a different case.</p>
+ <p><strong>Model.</strong> The cylindrical frequency estimate is <code>ω² = (gₑk + σk³/ρ)tanh(kh)</code>, with <code>k₁ = 1.841/R</code> and <code>k₂ = 5.331/R</code>. The solver updates the analog as the liquid level changes and uses a lumped centroid for planar loads. Empty and completely full tanks have no free-surface modes.</p>
+ <p>CSV telemetry includes remaining fill, liquid mass, cumulative withdrawal, active flow, and modal frequency by tank. The setup JSON stores the initial conditions for another run.</p>
+</div></div>
+<script data-simulator-runtime src="../assets/editorial/simulator-runtime/slosh-1.js"></script>
+<!-- space-navigators-simulation-footer --><footer class="site-footer" id="site-footer">
+<div class="frame footer-main">
+<div class="footer-intro">
+<a class="brand" href="../index.html"><img alt="Space Navigators" height="167" src="../media/website/globeandaroundmini.PNG" width="601"/></a>
+<p class="footer-title">Spacecraft engineering</p>
+<p class="footer-description">Technical articles and interactive models by Yajur Kumar, covering spacecraft guidance, navigation, control, and orbital mechanics.</p>
+</div>
+<nav aria-label="Footer navigation" class="footer-nav">
+<div><h2>Explore</h2><ul>
+<li><a href="../articles/index.html">Article archive</a></li>
+<li><a href="../simulations/index.html">Simulations and tools</a></li>
+<li><a href="../tags/index.html">Browse all topics</a></li>
+<li><a href="../search.html">Search articles</a></li>
+</ul></div>
+<div><h2>Author</h2><ul>
+<li><a href="../about-me/index.html">About Yajur Kumar</a></li>
+<li><a href="../resume/index.html">Résumé and publications</a></li>
+<li><a href="https://www.linkedin.com/company/93378143">Space Navigators on LinkedIn</a></li>
+</ul></div>
+</nav>
+</div>
+<div class="frame footer-base">
+<small>© 2026 Space Navigators</small>
+<div class="footer-utilities"><a href="../feed.xml">RSS feed</a></div>
+<a class="footer-top" href="#simulator-top">Back to top <span aria-hidden="true">↑</span></a>
+</div>
+</footer><!-- /space-navigators-simulation-footer -->
+</body></html>

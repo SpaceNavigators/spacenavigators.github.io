@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>Mars entry, descent and landing | Space Navigators</title>
+<link href="../../assets/editorial/favicon.png" rel="icon" sizes="192x192" type="image/png"/>
+<link href="../../assets/editorial/theme.css" rel="stylesheet"/><link href="../../assets/editorial/site.css" rel="stylesheet"/><meta content="1" name="space-navigators-section"/><meta content="max-image-preview:large" name="robots"/><link href="https://spacenavigators.com/simulations/mars-entry-descent-and-landing/" rel="canonical"/><meta content="Simulate Mars entry, descent, and landing. Compare parachute deployment, powered descent, and touchdown under different atmosphere assumptions." name="description"/><meta content="website" property="og:type"/><meta content="https://spacenavigators.com/simulations/mars-entry-descent-and-landing/" property="og:url"/><meta content="Space Navigators" property="og:site_name"/><meta content="Mars entry, descent and landing" property="og:title"/><meta content="Simulate Mars entry, descent, and landing. Compare parachute deployment, powered descent, and touchdown under different atmosphere assumptions." property="og:description"/><meta content="https://spacenavigators.com/assets/editorial/simulator-previews/mars.webp" property="og:image"/><meta content="The Mars vehicle during atmospheric entry, with altitude, speed, and heat-flux readouts." property="og:image:alt"/><meta content="829" property="og:image:width"/><meta content="548" property="og:image:height"/><meta content="summary_large_image" name="twitter:card"/><meta content="Mars entry, descent and landing" name="twitter:title"/><meta content="Simulate Mars entry, descent, and landing. Compare parachute deployment, powered descent, and touchdown under different atmosphere assumptions." name="twitter:description"/><meta content="https://spacenavigators.com/assets/editorial/simulator-previews/mars.webp" name="twitter:image"/><meta content="The Mars vehicle during atmospheric entry, with altitude, speed, and heat-flux readouts." name="twitter:image:alt"/><script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://spacenavigators.com/simulations/mars-entry-descent-and-landing/", "name": "Mars entry, descent and landing", "description": "Simulate Mars entry, descent, and landing. Compare parachute deployment, powered descent, and touchdown under different atmosphere assumptions.", "author": {"@type": "Person", "name": "Yajur Kumar", "@id": "https://spacenavigators.com/about-me/#yajur-kumar", "url": "https://spacenavigators.com/about-me/"}, "isPartOf": {"@id": "https://spacenavigators.com/#website"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Simulations and tools", "item": "https://spacenavigators.com/simulations/"}, {"@type": "ListItem", "position": 2, "name": "Mars entry, descent and landing", "item": "https://spacenavigators.com/simulations/mars-entry-descent-and-landing/"}]}]}</script></head>
+<body><a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header" id="top" tabindex="-1"><div class="frame header-inner">
+<a class="brand" href="../../"><img alt="Space Navigators" height="167" src="../../media/website/globeandaroundmini.PNG" width="601"/></a>
+<nav aria-label="Main navigation" class="site-nav" id="site-nav"><a href="../../">Home</a><a href="../../articles/">Articles</a><a class="section-active" href="../">Simulations</a><a href="../../about-me/">About</a><a href="../../resume/">Résumé</a></nav>
+<div class="header-actions">
+<a class="header-search" href="../../search.html"><span aria-hidden="true" class="search-icon"></span>Search</a>
+<button aria-controls="site-nav" aria-expanded="false" class="menu-toggle" hidden="" type="button">Menu</button>
+</div>
+</div></header><main id="main" tabindex="-1"><header class="sim-guide-hero"><div class="frame sim-guide-hero-inner sim-guide-hero-illustrated">
+<div class="sim-guide-intro">
+<nav aria-label="Breadcrumb" class="breadcrumbs"><a href="../">Simulations and tools</a></nav>
+<p class="eyebrow">Launch, entry and landing</p>
+<h1>Mars entry, descent and landing</h1>
+<p class="sim-guide-deck">Explore entry, parachute descent, separation, and powered landing. The available scenarios let you compare the event sequence as atmosphere or vehicle assumptions change.</p>
+<a class="button button--solid sim-launch" href="../../Simulators/mars_edl_simulator_cinematic_6dof.html">Open simulator</a>
+</div><figure class="sim-guide-preview"><img alt="The Mars vehicle during atmospheric entry, with altitude, speed, and heat-flux readouts." decoding="async" height="548" src="../../assets/editorial/simulator-previews/mars.webp" width="829"/></figure>
+</div></header>
+<dialog aria-labelledby="sim-launch-status" class="sim-launch-screen" id="sim-launch-screen">
+<div class="sim-launch-card">
+<img alt="Space Navigators" height="167" src="../../media/website/globeandaroundmini.PNG" width="601"/>
+<p id="sim-launch-status">Launching simulator…</p>
+</div>
+</dialog>
+<div class="frame sim-guide-layout">
+<div class="sim-guide-body">
+<section aria-labelledby="model-heading" class="sim-guide-model">
+<h2 id="model-heading">Model and dynamics</h2><div><h3>Aerodynamic braking</h3><p>A vehicle entering the atmosphere encounters forces that depend on density, relative speed, and its aerodynamic configuration. Dynamic pressure is a useful scale for aerodynamic loads and depends on both speed and density.</p><p class="sim-equation"><code>q = ½ρv²</code></p></div><div><h3>Event sequencing and powered descent</h3><p>Parachute deployment adds drag. Separation changes the vehicle configuration, and the powered phase uses thrust to reduce speed and steer toward the landing site. The flight recorder shows how these events relate to the evolving six-degree-of-freedom state.</p></div><div><h3>Drag versus inertia</h3><p>At the same dynamic pressure, a larger effective drag area or a smaller mass increases aerodynamic deceleration. A configuration change can therefore alter the deceleration sharply even as the atmosphere changes gradually.</p><p class="sim-equation"><code>aᴅ ≈ qCᴅA / m</code></p></div>
+</section>
+<section aria-labelledby="experiment-heading" class="sim-guide-steps">
+<h2 id="experiment-heading">Run an experiment</h2><ol><li>Run Jezero-class landing and note the major changes in the sequence status.</li><li>Select Inspect recording and use Previous and Next to review altitude and velocity one recorded sample at a time around parachute deployment and powered descent.</li><li>Select Thin atmosphere with the same vehicle profile and compare the event timing and touchdown assessment.</li></ol>
+<div class="sim-guide-observation"><h3>What to watch</h3><p>Compare the speed and altitude at the event transitions. A density change alters the amount of energy removed by drag before powered descent.</p></div>
+<div class="sim-guide-followup"><h3>Compare another case</h3><p>Hold the atmosphere scenario fixed and compare two available vehicle profiles. Record the event sequence and compare how much braking remains when powered descent begins.</p></div>
+</section>
+<section aria-labelledby="readout-heading" class="sim-guide-readouts">
+<h2 id="readout-heading">Read the telemetry</h2><dl><div><dt>Event times and altitude</dt><dd>Find the point where the system changes phase, then compare the altitude and speed entering that phase across runs.</dd></div><div><dt>Dynamic pressure and deceleration</dt><dd>A peak in one trace can occur before or after maximum speed. Use the flight recorder to relate it to density and vehicle configuration.</dd></div><div><dt>Touchdown assessment</dt><dd>Check vertical and lateral velocity as well as position at touchdown. Each affects the result independently.</dd></div></dl>
+</section>
+</div>
+<aside aria-label="Scope and references" class="sim-guide-sidebar">
+<section><h2>Scope</h2><p>The simulator uses its own atmosphere, vehicle profiles, guidance, and event rules for comparative experiments. The NASA reference describes an actual mission separately.</p></section>
+<section><h2>Further reading</h2><ul><li><a href="https://ntrs.nasa.gov/citations/20250000207">NASA Mars 2020 entry-guidance analysis</a></li></ul></section>
+</aside>
+</div></main><footer class="site-footer" id="site-footer">
+<div class="frame footer-main">
+<div class="footer-intro">
+<a class="brand" href="../../"><img alt="Space Navigators" height="167" src="../../media/website/globeandaroundmini.PNG" width="601"/></a>
+<p class="footer-title">Spacecraft engineering</p>
+<p class="footer-description">Technical articles and interactive models by Yajur Kumar, covering spacecraft guidance, navigation, control, and orbital mechanics.</p>
+</div>
+<nav aria-label="Footer navigation" class="footer-nav">
+<div><h2>Explore</h2><ul>
+<li><a href="../../articles/">Article archive</a></li>
+<li><a href="../">Simulations and tools</a></li>
+<li><a href="../../tags/index.html">Browse all topics</a></li>
+<li><a href="../../search.html">Search articles</a></li>
+</ul></div>
+<div><h2>Author</h2><ul>
+<li><a href="../../about-me/">About Yajur Kumar</a></li>
+<li><a href="../../resume/">Résumé and publications</a></li>
+<li><a href="https://www.linkedin.com/company/93378143">Space Navigators on LinkedIn</a></li>
+</ul></div>
+</nav>
+</div>
+<div class="frame footer-base">
+<small>© 2026 Space Navigators</small>
+<div class="footer-utilities"><a href="../../feed.xml">RSS feed</a></div>
+<a class="footer-top" href="#top">Back to top <span aria-hidden="true">↑</span></a>
+</div>
+</footer><script defer="" src="../../assets/editorial/site.js"></script></body></html>

@@ -1,142 +1,94 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<?xml-stylesheet type="text/xsl" href="https://spacenavigators.com/sitemap.xsl"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9 http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-<url>
-<loc>https://spacenavigators.com/</loc>
-</url>
-<url>
-<loc>https://spacenavigators.com/a-real-world-guide-to-cubesat-sensor-and-actuator-selection/</loc>
-<lastmod>2025-12-12T18:37:50+01:00</lastmod>
-<image:image>
-<image:loc>https://spacenavigators.com/media/posts/18/image.jpg</image:loc>
-<image:title><![CDATA[CubeSat]]></image:title>
-</image:image>
-<image:image>
-<image:loc>https://spacenavigators.com/media/posts/18/image-2.jpg</image:loc>
-<image:title><![CDATA[A CubeSat Example]]></image:title>
-</image:image>
-</url>
-<url>
-<loc>https://spacenavigators.com/a-simple-guide-to-design-robust-attitude-and-orbit-controller-for-satellites/</loc>
-<lastmod>2025-11-30T13:47:22+01:00</lastmod>
-<image:image>
-<image:loc>https://spacenavigators.com/media/posts/16/HInResults.png</image:loc>
-<image:title><![CDATA[]]></image:title>
-</image:image>
-</url>
-<url>
-<loc>https://spacenavigators.com/about-me/</loc>
-<lastmod>2026-07-03T18:45:17+02:00</lastmod>
-<image:image>
-<image:loc>https://spacenavigators.com/media/posts/3/IMG_20250907_140858.jpg</image:loc>
-<image:title><![CDATA[Space Navigators]]></image:title>
-</image:image>
-<image:image>
-<image:loc>https://spacenavigators.com/media/posts/3/me.avif</image:loc>
-<image:title><![CDATA[Yajur Kumar]]></image:title>
-</image:image>
-</url>
-<url>
-<loc>https://spacenavigators.com/articles/</loc>
-<lastmod>2025-12-02T13:42:16+01:00</lastmod>
-</url>
-<url>
-<loc>https://spacenavigators.com/articles/all-about-cubesats-2/</loc>
-</url>
-<url>
-<loc>https://spacenavigators.com/authors/yajur-kumar/</loc>
-</url>
-<url>
-<loc>https://spacenavigators.com/authors/yajur-kumar/page/2/</loc>
-</url>
-<url>
-<loc>https://spacenavigators.com/beyond-gnss-deep-space-navigation/</loc>
-<lastmod>2026-07-03T19:02:55+02:00</lastmod>
-<image:image>
-<image:loc>https://spacenavigators.com/media/posts/20/DeepspaceNav.png</image:loc>
-<image:title><![CDATA[Beyond GNSS: Deep‑Space Navigation]]></image:title>
-</image:image>
-<image:image>
-<image:loc>https://spacenavigators.com/media/posts/20/fig_01.png</image:loc>
-<image:title><![CDATA[Navigation methods across deep-space mission regimes.]]></image:title>
-</image:image>
-<image:image>
-<image:loc>https://spacenavigators.com/media/posts/20/fig_08.png</image:loc>
-<image:title><![CDATA[GPS L1 C/A received isotropic power as a function of distance from Earth.]]></image:title>
-</image:image>
-<image:image>
-<image:loc>https://spacenavigators.com/media/posts/20/fig_03.png</image:loc>
-<image:title><![CDATA[Comparison of GPS L1 C/A received power]]></image:title>
-</image:image>
-<image:image>
-<image:loc>https://spacenavigators.com/media/posts/20/fig_07.png</image:loc>
-<image:title><![CDATA[Coherent integration gain for GPS L1 C/A signals]]></image:title>
-</image:image>
-<image:image>
-<image:loc>https://spacenavigators.com/media/posts/20/fig_02-2.png</image:loc>
-<image:title><![CDATA[Image description]]></image:title>
-</image:image>
-<image:image>
-<image:loc>https://spacenavigators.com/media/posts/20/fig_05.png</image:loc>
-<image:title><![CDATA[Figure 6 shows how achievable angular resolution improves with increasing interferometric baseline and timing precision.]]></image:title>
-</image:image>
-<image:image>
-<image:loc>https://spacenavigators.com/media/posts/20/fig_04-2.png</image:loc>
-<image:title><![CDATA[Figure 7. Expected XNAV performance for PSR B1937+21.]]></image:title>
-</image:image>
-</url>
-<url>
-<loc>https://spacenavigators.com/genetic-algorithms-for-optimal-system-design/</loc>
-<lastmod>2025-09-07T18:15:16+02:00</lastmod>
-</url>
-<url>
-<loc>https://spacenavigators.com/page/2/</loc>
-</url>
-<url>
-<loc>https://spacenavigators.com/polynomial-guidance-in-spacecraft-navigation-an-in-depth-perspective-introduction/</loc>
-<lastmod>2025-09-07T14:13:39+02:00</lastmod>
-<image:image>
-<image:loc>https://spacenavigators.com/media/posts/13/lunar_lander_poly.jpeg</image:loc>
-<image:title><![CDATA[Polynomial Guidance]]></image:title>
-</image:image>
-<image:image>
-<image:loc>https://spacenavigators.com/media/posts/13/example1.png</image:loc>
-<image:title><![CDATA[Simplified 1D Orbital Approach]]></image:title>
-</image:image>
-<image:image>
-<image:loc>https://spacenavigators.com/media/posts/13/example2.png</image:loc>
-<image:title><![CDATA[C-W Approximation for Along-Track Separation]]></image:title>
-</image:image>
-<image:image>
-<image:loc>https://spacenavigators.com/media/posts/13/example3.png</image:loc>
-<image:title><![CDATA[Lunar Powered Descent Trajectory]]></image:title>
-</image:image>
-<image:image>
-<image:loc>https://spacenavigators.com/media/posts/13/example4.png</image:loc>
-<image:title><![CDATA[Orbital Formation Flying (5th-Degree)]]></image:title>
-</image:image>
-<image:image>
-<image:loc>https://spacenavigators.com/media/posts/13/example5-2.png</image:loc>
-<image:title><![CDATA[Attitude Trajectory Planning]]></image:title>
-</image:image>
-</url>
-<url>
-<loc>https://spacenavigators.com/resume/</loc>
-<lastmod>2025-12-02T17:26:54+01:00</lastmod>
-<image:image>
-<image:loc>https://spacenavigators.com/media/posts/5/OfficialPortrait.jpg</image:loc>
-<image:title><![CDATA[Yajur Kumar]]></image:title>
-</image:image>
-</url>
-<url>
-<loc>https://spacenavigators.com/satellite-gnc-force-models/</loc>
-<lastmod>2025-08-02T15:52:58+02:00</lastmod>
-</url>
-<url>
-<loc>https://spacenavigators.com/tags/</loc>
-</url>
-<url>
-<loc>https://spacenavigators.com/the-three-body-problem/</loc>
-<lastmod>2025-09-12T18:09:22+02:00</lastmod>
-</url>
+<?xml-stylesheet type="text/xsl" href="sitemap.xsl"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url><loc>https://spacenavigators.com/</loc>
+    <image:image><image:loc>https://spacenavigators.com/assets/editorial/orbital-spacecraft.webp</image:loc></image:image>
+  </url>
+  <url><loc>https://spacenavigators.com/articles/</loc>
+  </url>
+  <url><loc>https://spacenavigators.com/simulations/</loc>
+    <image:image><image:loc>https://spacenavigators.com/assets/editorial/simulator-previews/adcs.webp</image:loc></image:image>
+  </url>
+  <url><loc>https://spacenavigators.com/about-me/</loc>
+    <image:image><image:loc>https://spacenavigators.com/assets/editorial/yajur-kumar-portrait.png</image:loc></image:image>
+  </url>
+  <url><loc>https://spacenavigators.com/resume/</loc>
+  </url>
+  <url><loc>https://spacenavigators.com/inside-the-machines-that-test-satellites-before-they-fly/</loc><lastmod>2026-09-20</lastmod>
+  </url>
+  <url><loc>https://spacenavigators.com/beyond-gnss-deep-space-navigation/</loc><lastmod>2026-07-03</lastmod>
+    <image:image><image:loc>https://spacenavigators.com/media/posts/20/DeepspaceNav.png</image:loc></image:image>
+    <image:image><image:loc>https://spacenavigators.com/media/posts/20/fig_01.png</image:loc></image:image>
+    <image:image><image:loc>https://spacenavigators.com/media/posts/20/fig_08.png</image:loc></image:image>
+    <image:image><image:loc>https://spacenavigators.com/media/posts/20/fig_03.png</image:loc></image:image>
+    <image:image><image:loc>https://spacenavigators.com/media/posts/20/fig_07.png</image:loc></image:image>
+    <image:image><image:loc>https://spacenavigators.com/media/posts/20/fig_02-2.png</image:loc></image:image>
+    <image:image><image:loc>https://spacenavigators.com/media/posts/20/fig_05.png</image:loc></image:image>
+    <image:image><image:loc>https://spacenavigators.com/media/posts/20/fig_04-2.png</image:loc></image:image>
+  </url>
+  <url><loc>https://spacenavigators.com/a-real-world-guide-to-cubesat-sensor-and-actuator-selection/</loc><lastmod>2025-12-12</lastmod>
+    <image:image><image:loc>https://spacenavigators.com/media/posts/18/image.jpg</image:loc></image:image>
+    <image:image><image:loc>https://spacenavigators.com/media/posts/18/image-2.jpg</image:loc></image:image>
+  </url>
+  <url><loc>https://spacenavigators.com/a-simple-guide-to-design-robust-attitude-and-orbit-controller-for-satellites/</loc><lastmod>2025-11-30</lastmod>
+    <image:image><image:loc>https://spacenavigators.com/media/posts/16/HInResults.png</image:loc></image:image>
+  </url>
+  <url><loc>https://spacenavigators.com/the-three-body-problem/</loc><lastmod>2025-09-12</lastmod>
+  </url>
+  <url><loc>https://spacenavigators.com/genetic-algorithms-for-optimal-system-design/</loc><lastmod>2025-09-07</lastmod>
+  </url>
+  <url><loc>https://spacenavigators.com/polynomial-guidance-in-spacecraft-navigation-an-in-depth-perspective-introduction/</loc><lastmod>2025-09-07</lastmod>
+    <image:image><image:loc>https://spacenavigators.com/media/posts/13/lunar_lander_poly.jpeg</image:loc></image:image>
+    <image:image><image:loc>https://spacenavigators.com/media/posts/13/example1.png</image:loc></image:image>
+    <image:image><image:loc>https://spacenavigators.com/media/posts/13/example2.png</image:loc></image:image>
+    <image:image><image:loc>https://spacenavigators.com/media/posts/13/example3.png</image:loc></image:image>
+    <image:image><image:loc>https://spacenavigators.com/media/posts/13/example4.png</image:loc></image:image>
+    <image:image><image:loc>https://spacenavigators.com/media/posts/13/example5-2.png</image:loc></image:image>
+  </url>
+  <url><loc>https://spacenavigators.com/satellite-gnc-force-models/</loc><lastmod>2025-08-02</lastmod>
+  </url>
+  <url><loc>https://spacenavigators.com/articles/all-about-cubesats-2/</loc><lastmod>2025-08-03</lastmod>
+  </url>
+  <url><loc>https://spacenavigators.com/simulations/satellite-orbit-and-attitude/</loc>
+    <image:image><image:loc>https://spacenavigators.com/assets/editorial/simulator-previews/orbitlab.webp</image:loc></image:image>
+  </url>
+  <url><loc>https://spacenavigators.com/simulations/rendezvous-and-docking/</loc>
+    <image:image><image:loc>https://spacenavigators.com/assets/editorial/simulator-previews/rendezvous.webp</image:loc></image:image>
+  </url>
+  <url><loc>https://spacenavigators.com/simulations/navlab-gnss-integrity/</loc>
+    <image:image><image:loc>https://spacenavigators.com/assets/editorial/simulator-previews/navlab.webp</image:loc></image:image>
+  </url>
+  <url><loc>https://spacenavigators.com/simulations/satellite-attitude-control/</loc>
+    <image:image><image:loc>https://spacenavigators.com/assets/editorial/simulator-previews/adcs.webp</image:loc></image:image>
+  </url>
+  <url><loc>https://spacenavigators.com/simulations/coupled-orbit-and-attitude/</loc>
+    <image:image><image:loc>https://spacenavigators.com/assets/editorial/simulator-previews/aocs.webp</image:loc></image:image>
+  </url>
+  <url><loc>https://spacenavigators.com/simulations/control-moment-gyroscopes/</loc>
+    <image:image><image:loc>https://spacenavigators.com/assets/editorial/simulator-previews/cmg.webp</image:loc></image:image>
+  </url>
+  <url><loc>https://spacenavigators.com/simulations/quadcopter-flight-dynamics/</loc>
+    <image:image><image:loc>https://spacenavigators.com/assets/editorial/simulator-previews/quadcopter.webp</image:loc></image:image>
+  </url>
+  <url><loc>https://spacenavigators.com/simulations/lunar-descent-guidance/</loc>
+    <image:image><image:loc>https://spacenavigators.com/assets/editorial/simulator-previews/lunar.webp</image:loc></image:image>
+  </url>
+  <url><loc>https://spacenavigators.com/simulations/mars-entry-descent-and-landing/</loc>
+    <image:image><image:loc>https://spacenavigators.com/assets/editorial/simulator-previews/mars.webp</image:loc></image:image>
+  </url>
+  <url><loc>https://spacenavigators.com/simulations/rocket-launch-and-return/</loc>
+    <image:image><image:loc>https://spacenavigators.com/assets/editorial/simulator-previews/rocket.webp</image:loc></image:image>
+  </url>
+  <url><loc>https://spacenavigators.com/simulations/propellant-slosh/</loc>
+    <image:image><image:loc>https://spacenavigators.com/assets/editorial/simulator-previews/slosh.webp</image:loc></image:image>
+  </url>
+  <url><loc>https://spacenavigators.com/simulations/double-pendulum-and-chaos/</loc>
+    <image:image><image:loc>https://spacenavigators.com/assets/editorial/simulator-previews/pendulum.webp</image:loc></image:image>
+  </url>
+  <url><loc>https://spacenavigators.com/simulations/cubesat-attitude-control-budget/</loc>
+    <image:image><image:loc>https://spacenavigators.com/assets/editorial/simulator-previews/budget.webp</image:loc></image:image>
+  </url>
+  <url><loc>https://spacenavigators.com/simulations/gnc-and-aocs-planning/</loc>
+    <image:image><image:loc>https://spacenavigators.com/assets/editorial/simulator-previews/orbitplan.webp</image:loc></image:image>
+  </url>
 </urlset>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>Lunar descent guidance | Space Navigators</title>
+<link href="../../assets/editorial/favicon.png" rel="icon" sizes="192x192" type="image/png"/>
+<link href="../../assets/editorial/theme.css" rel="stylesheet"/><link href="../../assets/editorial/site.css" rel="stylesheet"/><meta content="1" name="space-navigators-section"/><meta content="max-image-preview:large" name="robots"/><link href="https://spacenavigators.com/simulations/lunar-descent-guidance/" rel="canonical"/><meta content="Compare polynomial guidance, MPC, MPSP, PID, and ZEM–ZEV in a lunar landing simulator. Check touchdown speed, pad error, and propellant." name="description"/><meta content="website" property="og:type"/><meta content="https://spacenavigators.com/simulations/lunar-descent-guidance/" property="og:url"/><meta content="Space Navigators" property="og:site_name"/><meta content="Lunar descent guidance" property="og:title"/><meta content="Compare polynomial guidance, MPC, MPSP, PID, and ZEM–ZEV in a lunar landing simulator. Check touchdown speed, pad error, and propellant." property="og:description"/><meta content="https://spacenavigators.com/assets/editorial/simulator-previews/lunar.webp" property="og:image"/><meta content="Selene’s lander firing its engine above the lunar surface during model predictive control descent." property="og:image:alt"/><meta content="834" property="og:image:width"/><meta content="743" property="og:image:height"/><meta content="summary_large_image" name="twitter:card"/><meta content="Lunar descent guidance" name="twitter:title"/><meta content="Compare polynomial guidance, MPC, MPSP, PID, and ZEM–ZEV in a lunar landing simulator. Check touchdown speed, pad error, and propellant." name="twitter:description"/><meta content="https://spacenavigators.com/assets/editorial/simulator-previews/lunar.webp" name="twitter:image"/><meta content="Selene’s lander firing its engine above the lunar surface during model predictive control descent." name="twitter:image:alt"/><script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://spacenavigators.com/simulations/lunar-descent-guidance/", "name": "Lunar descent guidance", "description": "Compare polynomial guidance, MPC, MPSP, PID, and ZEM–ZEV in a lunar landing simulator. Check touchdown speed, pad error, and propellant.", "author": {"@type": "Person", "name": "Yajur Kumar", "@id": "https://spacenavigators.com/about-me/#yajur-kumar", "url": "https://spacenavigators.com/about-me/"}, "isPartOf": {"@id": "https://spacenavigators.com/#website"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Simulations and tools", "item": "https://spacenavigators.com/simulations/"}, {"@type": "ListItem", "position": 2, "name": "Lunar descent guidance", "item": "https://spacenavigators.com/simulations/lunar-descent-guidance/"}]}]}</script></head>
+<body><a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header" id="top" tabindex="-1"><div class="frame header-inner">
+<a class="brand" href="../../"><img alt="Space Navigators" height="167" src="../../media/website/globeandaroundmini.PNG" width="601"/></a>
+<nav aria-label="Main navigation" class="site-nav" id="site-nav"><a href="../../">Home</a><a href="../../articles/">Articles</a><a class="section-active" href="../">Simulations</a><a href="../../about-me/">About</a><a href="../../resume/">Résumé</a></nav>
+<div class="header-actions">
+<a class="header-search" href="../../search.html"><span aria-hidden="true" class="search-icon"></span>Search</a>
+<button aria-controls="site-nav" aria-expanded="false" class="menu-toggle" hidden="" type="button">Menu</button>
+</div>
+</div></header><main id="main" tabindex="-1"><header class="sim-guide-hero"><div class="frame sim-guide-hero-inner sim-guide-hero-illustrated">
+<div class="sim-guide-intro">
+<nav aria-label="Breadcrumb" class="breadcrumbs"><a href="../">Simulations and tools</a></nav>
+<p class="eyebrow">Launch, entry and landing</p>
+<h1>Lunar descent guidance</h1>
+<p class="sim-guide-deck">Compare powered descent strategies from the same starting state. The lander has to reduce its descent rate, correct lateral drift, and arrive near the landing site with usable propellant.</p>
+<a class="button button--solid sim-launch" href="../../Simulators/selene_3d_lunar_landing_visual_edition.html">Open simulator</a>
+</div><figure class="sim-guide-preview"><img alt="Selene’s lander firing its engine above the lunar surface during model predictive control descent." decoding="async" height="743" src="../../assets/editorial/simulator-previews/lunar.webp" width="834"/></figure>
+</div></header>
+<dialog aria-labelledby="sim-launch-status" class="sim-launch-screen" id="sim-launch-screen">
+<div class="sim-launch-card">
+<img alt="Space Navigators" height="167" src="../../media/website/globeandaroundmini.PNG" width="601"/>
+<p id="sim-launch-status">Launching simulator…</p>
+</div>
+</dialog>
+<div class="frame sim-guide-layout">
+<div class="sim-guide-body">
+<section aria-labelledby="model-heading" class="sim-guide-model">
+<h2 id="model-heading">Model and dynamics</h2><div><h3>Powered braking</h3><p>With no atmospheric braking on the Moon, thrust must counter gravity and change the lander’s velocity. Tilting thrust to change horizontal velocity leaves a smaller component available for vertical braking.</p></div><div><h3>Guidance and terminal conditions</h3><p>Guidance uses the current position and velocity to choose how to approach the target. In the ZEM / ZEV mode, the guidance concept is to correct the position and velocity errors predicted at the terminal time under unforced motion.</p></div><div><h3>Quintic polynomial guidance</h3><p>A fifth-degree polynomial sets a reference path on each axis. It matches the current position and velocity, then aims for the landing pad with zero lateral velocity and a gentle final descent. Feedback corrects deviations caused by engine and attitude response.</p></div><div><h3>Model predictive control (MPC)</h3><p>The controller predicts the next seven seconds of motion. It balances reference tracking against changes from the planned acceleration, within the thrust and tilt limits. It applies the first acceleration command and solves again from the updated flight state.</p></div><div><h3>Model predictive static programming (MPSP)</h3><p>This simplified implementation tracks how each future acceleration affects position and velocity at the end of the descent. It uses those sensitivities to spread a correction across the remaining sequence, then applies the first corrected command.</p></div><div><h3>Thrust margin and fuel</h3><p>Available thrust divided by current mass sets the acceleration budget. A higher initial descent rate requires more vertical braking. Strong lateral correction also consumes part of that acceleration budget before touchdown.</p></div>
+</section>
+<section aria-labelledby="experiment-heading" class="sim-guide-steps">
+<h2 id="experiment-heading">Run an experiment</h2><ol><li>Open Selene, select Choose guidance, then fly Mare Tranquillitatis with Polynomial guidance.</li><li>Record vertical and lateral touchdown speed, distance from the pad, and remaining propellant from the flight report.</li><li>Reset the same scenario and repeat with MPC and MPSP. Keep vehicle settings fixed and compare the timing of lateral corrections and braking in the telemetry.</li></ol>
+<div class="sim-guide-observation"><h3>What to watch</h3><p>A low vertical speed alone does not describe the landing. Compare lateral drift and target offset at touchdown as well.</p></div>
+<div class="sim-guide-followup"><h3>Compare another case</h3><p>Repeat the comparison on High-Energy Descent or Propellant Emergency. Use the throttle trace to see when a controller approaches the available thrust limit, then compare its touchdown conditions.</p></div>
+</section>
+<section aria-labelledby="readout-heading" class="sim-guide-readouts">
+<h2 id="readout-heading">Read the telemetry</h2><dl><div><dt>Altitude and vertical velocity</dt><dd>Use both to judge whether the lander is slowing early or relying on a late burn.</dd></div><div><dt>Horizontal speed and target offset</dt><dd>Remaining sideways speed and landing error measure different aspects of the terminal state.</dd></div><div><dt>Propellant remaining</dt><dd>Compare remaining fuel after satisfying the same touchdown criteria. This keeps the performance comparison tied to the landing outcome.</dd></div></dl>
+</section>
+</div>
+<aside aria-label="Scope and references" class="sim-guide-sidebar">
+<section><h2>Scope</h2><p>The three trajectory-based modes share a nominal path and the same simulated engine and attitude response. The predictive solvers use a translational model and approximate thrust limits. Terrain contact and propellant depletion are evaluated by the flight simulator.</p></section>
+<section><h2>Further reading</h2><ul><li><a href="../../polynomial-guidance-in-spacecraft-navigation-an-in-depth-perspective-introduction/">Polynomial guidance in spacecraft</a></li><li><a href="https://www.nasa.gov/wp-content/uploads/static/history/alsj/ApolloDescentGuidnce.pdf">Apollo lunar-descent guidance report</a></li></ul></section>
+</aside>
+</div></main><footer class="site-footer" id="site-footer">
+<div class="frame footer-main">
+<div class="footer-intro">
+<a class="brand" href="../../"><img alt="Space Navigators" height="167" src="../../media/website/globeandaroundmini.PNG" width="601"/></a>
+<p class="footer-title">Spacecraft engineering</p>
+<p class="footer-description">Technical articles and interactive models by Yajur Kumar, covering spacecraft guidance, navigation, control, and orbital mechanics.</p>
+</div>
+<nav aria-label="Footer navigation" class="footer-nav">
+<div><h2>Explore</h2><ul>
+<li><a href="../../articles/">Article archive</a></li>
+<li><a href="../">Simulations and tools</a></li>
+<li><a href="../../tags/index.html">Browse all topics</a></li>
+<li><a href="../../search.html">Search articles</a></li>
+</ul></div>
+<div><h2>Author</h2><ul>
+<li><a href="../../about-me/">About Yajur Kumar</a></li>
+<li><a href="../../resume/">Résumé and publications</a></li>
+<li><a href="https://www.linkedin.com/company/93378143">Space Navigators on LinkedIn</a></li>
+</ul></div>
+</nav>
+</div>
+<div class="frame footer-base">
+<small>© 2026 Space Navigators</small>
+<div class="footer-utilities"><a href="../../feed.xml">RSS feed</a></div>
+<a class="footer-top" href="#top">Back to top <span aria-hidden="true">↑</span></a>
+</div>
+</footer><script defer="" src="../../assets/editorial/site.js"></script></body></html>
