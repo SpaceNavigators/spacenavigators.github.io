@@ -11,6 +11,8 @@
   --sn-sans: 'Segoe UI', system-ui, sans-serif;
   --sn-serif: Georgia, 'Times New Roman', serif;
   --sn-mono: Consolas, 'SFMono-Regular', ui-monospace, monospace;
+  --sn-page-title: clamp(2rem, 3.9vw, 3.35rem);
+  --sn-section-title: clamp(1.45rem, 2.55vw, 2.1rem);
 }
 
 .site-footer, .site-footer * { box-sizing: border-box; }

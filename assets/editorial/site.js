@@ -7,6 +7,13 @@ if (location.protocol === 'file:') {
   }
 }
 
+const movedPage = document.querySelector('[data-site-destination]');
+if (movedPage) {
+  const destination = new URL(movedPage.href);
+  if (location.hash) destination.hash = location.hash;
+  location.replace(destination);
+}
+
 const simulatorLaunch = document.querySelector('.sim-launch');
 const simulatorSplash = document.querySelector('#sim-launch-screen');
 if (simulatorLaunch && typeof simulatorSplash?.showModal === 'function') {
@@ -29,7 +36,7 @@ if (simulatorLaunch && typeof simulatorSplash?.showModal === 'function') {
 
 const menu = document.querySelector('.menu-toggle');
 const navigation = document.querySelector('.site-nav');
-const narrowViewport = window.matchMedia('(max-width: 47rem)');
+const narrowViewport = window.matchMedia('(max-width: 60rem)');
 
 function setMenuOpen(open) {
   menu.setAttribute('aria-expanded', String(open));

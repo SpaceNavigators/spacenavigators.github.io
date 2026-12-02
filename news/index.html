@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="1" name="space-navigators-design"/>
+<title>Latest Space Industry News | Space Navigators</title>
+<link href="../assets/editorial/theme.css" rel="stylesheet"/><link href="../assets/editorial/site.css" rel="stylesheet"/><link href="news.css" rel="stylesheet"/>
+<link href="../assets/editorial/favicon.png" rel="icon" sizes="192x192" type="image/png"/><meta content="max-image-preview:large" name="robots"/><link href="https://spacenavigators.com/news/" rel="canonical"/><meta content="Read illustrated space science and technology news, watch videos from ESO, and track upcoming rocket launches worldwide with a live UTC countdown." name="description"/><meta content="website" property="og:type"/><meta content="https://spacenavigators.com/news/" property="og:url"/><meta content="Space Navigators" property="og:site_name"/><meta content="Latest Space Industry News" property="og:title"/><meta content="Read illustrated space science and technology news, watch videos from ESO, and track upcoming rocket launches worldwide with a live UTC countdown." property="og:description"/><meta content="https://spacenavigators.com/media/website/globeandaroundmini.PNG" property="og:image"/><meta content="Space Navigators" property="og:image:alt"/><meta content="601" property="og:image:width"/><meta content="167" property="og:image:height"/><meta content="summary" name="twitter:card"/><meta content="Latest Space Industry News" name="twitter:title"/><meta content="Read illustrated space science and technology news, watch videos from ESO, and track upcoming rocket launches worldwide with a live UTC countdown." name="twitter:description"/><meta content="https://spacenavigators.com/media/website/globeandaroundmini.PNG" name="twitter:image"/><meta content="Space Navigators" name="twitter:image:alt"/><script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "CollectionPage", "@id": "https://spacenavigators.com/news/", "name": "Latest Space Industry News", "description": "Read illustrated space science and technology news, watch videos from ESO, and track upcoming rocket launches worldwide with a live UTC countdown.", "isPartOf": {"@id": "https://spacenavigators.com/#website"}}]}</script></head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header" id="top" tabindex="-1"><div class="frame header-inner">
+<a class="brand" href="../"><img alt="Space Navigators" height="167" src="../media/website/globeandaroundmini.PNG" width="601"/></a>
+<nav aria-label="Main navigation" class="site-nav" id="site-nav"><a href="../">Home</a><a href="../articles/">Articles</a><a href="../simulations/">Simulations</a><a aria-current="page" class="section-active" href="./">Space News</a><a href="../kids/">Kids Section</a><a href="../youtube/index.html">YouTube</a><a href="../about-me/">About</a></nav>
+<div class="header-actions">
+<a class="header-search" href="../search.html"><span aria-hidden="true" class="search-icon"></span>Search</a>
+<button aria-controls="site-nav" aria-expanded="false" class="menu-toggle" hidden="" type="button">Menu</button>
+</div>
+</div></header>
+<main class="space-news" id="main" tabindex="-1">
+<header class="news-masthead">
+<div class="frame news-masthead-inner"><h1>Latest Space Industry News</h1>
+<p>Space science, technology, and mission reporting from agencies and observatories worldwide.</p>
+</div>
+</header>
+<div class="frame news-main">
+<div class="news-top-layout">
+<section aria-labelledby="news-edition-heading" class="news-stories" id="latest-stories">
+<div class="news-section-head"><h2 id="news-edition-heading">Latest stories</h2><button class="news-control" id="news-refresh" type="button">Refresh headlines</button></div>
+<div class="news-toolbar">
+<div aria-label="Filter news by topic" class="news-filters" role="group">
+<button aria-pressed="true" data-topic="all" type="button">All stories</button>
+<button aria-pressed="false" data-topic="science" type="button">Science</button>
+<button aria-pressed="false" data-topic="technology" type="button">Technology</button>
+<button aria-pressed="false" data-topic="missions" type="button">Missions &amp; industry</button>
+</div>
+</div>
+<p class="news-status" id="news-status" role="status">Loading the latest edition…</p>
+<div class="news-edition" id="news-edition"></div>
+</section>
+<aside aria-label="Launches and UTC time" class="news-sidebar">
+<div class="news-clock">
+<div aria-hidden="true" class="news-orbits"><span class="news-world"></span><span class="news-orbit news-orbit-one"><i></i></span><span class="news-orbit news-orbit-two"><i></i></span></div>
+<div class="news-clock-readout">
+<p class="news-clock-label">UTC clock</p>
+<time class="news-utc" id="news-utc"><span id="news-utc-time">--:--:--</span><span id="news-utc-date"></span></time>
+<button id="news-motion-toggle" type="button">Pause animation</button>
+</div>
+</div>
+<section aria-labelledby="launch-heading" class="launch-board" id="launches">
+<div class="news-section-head">
+<h2 id="launch-heading">Upcoming launches</h2>
+<button aria-label="Refresh launches" class="news-control" id="launch-refresh" type="button">Refresh</button>
+</div>
+<div class="launch-feature" id="launch-feature">
+<div class="launch-feature-head"><p id="launch-feature-label">Next timed launch</p><span class="launch-state" hidden="" id="launch-state"></span></div>
+<h3 id="launch-name">Loading launch schedule…</h3>
+<p class="launch-vehicle" id="launch-vehicle"></p>
+<div class="launch-countdown" hidden="" id="launch-countdown" role="timer">
+<div aria-hidden="true"><strong id="launch-days">--</strong><span>Days</span></div>
+<div aria-hidden="true"><strong id="launch-hours">--</strong><span>Hours</span></div>
+<div aria-hidden="true"><strong id="launch-minutes">--</strong><span>Minutes</span></div>
+<div aria-hidden="true"><strong id="launch-seconds">--</strong><span>Seconds</span></div>
+</div>
+<p class="launch-countdown-note" id="launch-countdown-note" role="status"></p>
+<p class="launch-target-line" hidden="" id="launch-target-line"><time id="launch-target"></time></p>
+<details class="launch-mission-details" hidden="" id="launch-details">
+<summary>Site and launch window</summary>
+<dl class="launch-details">
+<div><dt>Launch site</dt><dd id="launch-site"></dd></div>
+<div hidden="" id="launch-window-detail"><dt>Published launch window</dt><dd id="launch-window"></dd></div>
+</dl>
+</details>
+</div>
+<div class="launch-manifest">
+<ol class="launch-list" id="launch-list"></ol>
+<button aria-controls="launch-list" class="news-control launch-more" hidden="" id="launch-more" type="button">Show more launches</button>
+</div>
+<p class="launch-feed-note" id="launch-feed-status" role="status">Checking the latest launch schedule…</p>
+</section>
+</aside>
+</div>
+<section aria-labelledby="news-videos-heading" class="news-videos" id="space-videos">
+<div class="news-section-head"><h2 id="news-videos-heading">Videos from the Industry</h2><a class="text-link" href="https://www.eso.org/public/videos/">ESO video archive</a></div>
+<div class="news-video-layout" hidden="" id="news-video-layout">
+<figure class="news-video-feature">
+<video aria-labelledby="news-video-title" controls="" id="news-video-player" playsinline="" preload="none"></video>
+<figcaption>
+<h3 id="news-video-title"></h3>
+<p class="news-meta" id="news-video-meta"></p>
+<p class="news-video-credit" id="news-video-credit"></p>
+<p class="news-video-source"><a id="news-video-source">Original clip at ESO</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+</figcaption>
+</figure>
+<ul aria-label="Select an ESO video" class="news-video-list" id="news-video-list"></ul>
+</div>
+<p class="news-status" id="news-video-status" role="status">Loading the ESO video feed…</p>
+</section>
+<section aria-labelledby="news-more-heading" class="news-latest" hidden="" id="news-more">
+<h2 id="news-more-heading">More headlines</h2>
+<div class="news-grid" id="news-more-grid"></div>
+</section>
+<section aria-labelledby="news-sources-heading" class="news-sources">
+<h2 id="news-sources-heading">Sources</h2>
+<p>Launch targets may change. The launch, news, and video feeds check for updates every 15 minutes while this page is visible. All times are UTC.</p>
+<ul>
+<li><a href="https://www.nasa.gov/rss-feeds/">NASA feeds</a></li>
+<li><a href="https://esawebb.org/news/">ESA/Webb releases</a></li>
+<li><a href="https://www.eso.org/public/news/">European Southern Observatory releases</a></li>
+<li><a href="https://ll.thespacedevs.com/docs">Launch Library 2 by The Space Devs</a></li>
+</ul>
+</section>
+<noscript><p>Enable JavaScript for the launch countdown, UTC clock, and news and video feeds.</p></noscript>
+</div>
+</main>
+<footer class="site-footer" id="site-footer">
+<div class="frame footer-main">
+<div class="footer-intro">
+<a class="brand" href="../"><img alt="Space Navigators" height="167" src="../media/website/globeandaroundmini.PNG" width="601"/></a>
+<p class="footer-title">Spacecraft engineering</p>
+<p class="footer-description">Technical articles and interactive models by Yajur Kumar, covering spacecraft guidance, navigation, control, and orbital mechanics.</p>
+</div>
+<nav aria-label="Footer navigation" class="footer-nav">
+<div><h2>Explore</h2><ul>
+<li><a href="../articles/">Article archive</a></li>
+<li><a href="../simulations/">Simulations and tools</a></li>
+<li><a href="./">Latest Space Industry News</a></li>
+<li><a href="../kids/">Kids Section</a></li>
+<li><a href="../youtube/index.html">Space Navigators on YouTube</a></li>
+<li><a href="../tags/index.html">Browse all topics</a></li>
+<li><a href="../search.html">Search articles</a></li>
+</ul></div>
+<div><h2>Author</h2><ul>
+<li><a href="../about-me/">About Yajur Kumar</a></li>
+<li><a href="https://www.linkedin.com/company/93378143">Space Navigators on LinkedIn</a></li>
+</ul></div>
+</nav>
+</div>
+<div class="frame footer-base">
+<small>© 2026 Space Navigators</small>
+<div class="footer-utilities"><a href="../feed.xml">RSS feed</a></div>
+<a class="footer-top" href="#top">Back to top <span aria-hidden="true">↑</span></a>
+</div>
+</footer>
+<script defer="" src="../assets/editorial/site.js"></script><script defer="" src="edition.js"></script><script defer="" src="news-content.js"></script><script defer="" src="news.js"></script><script defer="" src="launch-edition.js"></script><script defer="" src="launches.js"></script><script defer="" src="video-edition.js"></script><script defer="" src="videos.js"></script>
+</body>
+</html>
