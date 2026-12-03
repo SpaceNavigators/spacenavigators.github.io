@@ -15,6 +15,7 @@
     let edition = launchData.saved();
     let lastAttempt = 0;
     let inView = false;
+    let timer;
 
     function renderLaunch(now) {
       const recent = now - Date.parse(edition.at) < cacheLimit;
