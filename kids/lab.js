@@ -27,19 +27,70 @@ const gameCopy = {
   ...Object.fromEntries(Object.entries(missions).map(([game, mission]) => [game, mission.copy])),
 };
 
+const ascentRoutes = [
+  [420, 560, 302, 528, 621, 335, 490],
+  [420, 548, 302, 515, 607, 338, 499, 296, 442],
+  [390, 540, 300, 513, 625, 389, 531, 310, 475, 618],
+  [405, 553, 298, 490, 633, 355, 530, 314, 515, 626, 406, 285],
+];
+const ascentChallenges = [
+  { motion: 48, gateWidth: 58, maxMisses: 2, speed: 157, timeLimit: 48 },
+  { motion: 63, gateWidth: 50, maxMisses: 1, speed: 165, timeLimit: 45 },
+  { motion: 74, gateWidth: 46, maxMisses: 1, speed: 174, timeLimit: 43, glideWindows: true },
+];
+const landingChallenges = [
+  { x: 173, y: 86, vx: -22, vy: 22, pad: 594, padWidth: 84, fuel: 83, bias: 0, descentLimit: 38, driftLimit: 28, reserve: 0 },
+  { x: 139, y: 71, vx: 31, vy: 23, pad: 645, padWidth: 70, fuel: 80, bias: 16, descentLimit: 35, driftLimit: 25, reserve: 0 },
+  { x: 155, y: 64, vx: -29, vy: 27, pad: 666, padWidth: 62, fuel: 77, bias: 24, descentLimit: 32, driftLimit: 22, reserve: 26 },
+];
+const rescueChallenges = [
+  { beacons: 3, debris: 3, shields: 3, timeLimit: 46, dockRadius: 27, dockLimit: 49, dockTravel: 0 },
+  { beacons: 4, debris: 4, shields: 3, timeLimit: 45, dockRadius: 26, dockLimit: 45, dockTravel: 29 },
+  { beacons: 5, debris: 4, shields: 2, timeLimit: 43, dockRadius: 23, dockLimit: 39, dockTravel: 43 },
+];
+
 function createFlight(game, difficulty) {
   const common = { game, difficulty, time: 0, x: 420, y: 363, vx: 0, vy: 0, fuel: 100, thrust: false, outcome: '', won: false };
   if (missions[game]) return { ...common, ...missions[game].start(difficulty) };
   if (game === 'ascent') {
+    const challenge = ascentChallenges[difficulty - 3];
+    const route = challenge ? ascentRoutes[difficulty - 2] : ascentRoutes[0];
+    const maxMisses = challenge?.maxMisses ?? 2;
+    const required = route.length - maxMisses;
     return {
       ...common, altitude: 0, speed: 113, heat: 0, passed: 0, missed: 0, gate: 0, overheated: false,
-      gates: [420, 560, 302, 528, 621, 335, 490].map((x, i) => ({ x, height: 375 + i * 420 })),
+      challenge, required, maxMisses,
+      gateWidth: challenge?.gateWidth ?? 85 - difficulty * 16,
+      cruise: challenge?.speed ?? 124 + 12 * difficulty,
+      gates: route.map((x, i) => ({
+        x, height: 375 + i * (challenge ? 397 : 420), slow: Boolean(challenge?.glideWindows && i % 4 === 3),
+      })),
+      briefing: challenge
+        ? 'Clear ' + required + ' of ' + route.length + ' moving gates in ' + challenge.timeLimit + ' seconds.' +
+          (challenge.glideWindows ? ' Glide through the striped gates at speed 98 or lower.' : ' Glide to buy time across the wider turns.')
+        : null,
     };
   }
   if (game === 'landing') {
-    return { ...common, x: 215 - difficulty * 22, y: 87, vy: 17, pad: 545 + 33 * difficulty, padWidth: 137 - 23 * difficulty, fuel: 100 - 8 * difficulty };
+    const settings = landingChallenges[difficulty - 3] || {
+      x: 215 - difficulty * 22, y: 87, vy: 17, pad: 545 + 33 * difficulty,
+      padWidth: 137 - 23 * difficulty, fuel: 100 - 8 * difficulty, bias: 0, descentLimit: 42, driftLimit: 32, reserve: 0,
+    };
+    return { ...common, ...settings, briefing: difficulty < 3 ? null :
+      'Touch down on the pad below ' + settings.descentLimit + ' descent speed and ' + settings.driftLimit + ' sideways speed.' +
+      (settings.reserve ? ' Keep at least ' + settings.reserve + '% fuel.' : ' Cancel the sideways drift before contact.') };
   }
-  return { ...common, x: 102, y: 365, collected: [false, false], shields: 3, invulnerable: 0, timeLimit: 55 - 6 * difficulty };
+  const rescue = rescueChallenges[difficulty - 3] || {
+    beacons: 2, debris: difficulty, shields: 3, timeLimit: 55 - 6 * difficulty, dockRadius: 27, dockLimit: 52, dockTravel: 0,
+  };
+  return { ...common, ...rescue, x: 102, y: 365, collected: Array(rescue.beacons).fill(false), invulnerable: 0,
+    briefing: difficulty < 3 ? null : 'Recover ' + rescue.beacons + ' beacons, then match the ' +
+      (rescue.dockTravel ? 'moving' : 'fixed') + ' dock at a relative speed below ' + rescue.dockLimit + '.' };
+}
+
+function gateCenter(state, gate, index) {
+  const motion = state.challenge?.motion ?? 0;
+  return gate.x + motion * Math.sin(state.time * (1 + (index % 3) * .16) + index * 1.35);
 }
 
 function movingObjects(state) {
@@ -48,16 +99,20 @@ function movingObjects(state) {
     beacons: [
       [260 + 45 * Math.sin(t * .56), 135 + 31 * Math.cos(t * .54)],
       [531 + 53 * Math.cos(t * .61), 351 + 29 * Math.sin(t * .66)],
-    ],
+      [683 + 45 * Math.sin(t * .72), 237 + 50 * Math.cos(t * .62)],
+      [407 + 53 * Math.sin(t * .63), 106 + 28 * Math.cos(t * .89)],
+      [219 + 48 * Math.cos(t * .92), 352 + 36 * Math.sin(t * .82)],
+    ].slice(0, state.beacons),
     rocks: [
       [340 + 133 * Math.sin(t * .51), 250 + 64 * Math.cos(t * .82), 23],
       [590 + 134 * Math.cos(t * .63), 242 + 101 * Math.sin(t * .52), 27],
       [190 + 93 * Math.cos(t * .72), 210 + 66 * Math.sin(t * .68), 18],
-      ...Array.from({ length: state.difficulty }, (_, i) => [
+      ...Array.from({ length: state.debris }, (_, i) => [
         410 + 245 * Math.cos(t * (.42 + .15 * i) + i), 117 + 91 * Math.sin(t * (.55 + .12 * i) + i), 19,
       ]),
     ],
-    dock: [746, 94],
+    dock: [746 + state.dockTravel * Math.cos(t * .52), 94 + state.dockTravel * .62 * Math.sin(t * .52)],
+    dockVelocity: [-.52 * state.dockTravel * Math.sin(t * .52), .52 * .62 * state.dockTravel * Math.cos(t * .52)],
   };
 }
 
@@ -81,7 +136,7 @@ function updateFlight(state, input, dt, notify) {
     if (state.overheated && state.heat < 48) state.overheated = false;
     state.thrust = input.has('up') && state.fuel > 0 && !state.overheated;
     const gliding = input.has('down');
-    const targetSpeed = (gliding ? 78 : 124 + 12 * state.difficulty) + (state.thrust ? 67 : 0);
+    const targetSpeed = (gliding ? 78 : state.cruise) + (state.thrust ? 67 : 0);
     state.speed += (targetSpeed - state.speed) * dt * 2.6;
     state.altitude += state.speed * dt;
     state.heat = clamp(state.heat + (state.thrust ? 23 : -31) * dt, 0, 100);
@@ -95,19 +150,24 @@ function updateFlight(state, input, dt, notify) {
     state.x = clamp(state.x + state.vx * dt, 26, WIDTH - 26);
     const gate = state.gates[state.gate];
     if (gate && state.altitude >= gate.height) {
-      if (Math.abs(state.x - gate.x) < 85 - state.difficulty * 16) {
+      const aligned = Math.abs(state.x - gateCenter(state, gate, state.gate)) < state.gateWidth;
+      if (aligned && (!gate.slow || state.speed <= 98)) {
         state.passed++;
         notify('Gate cleared. Line up for the next one.');
       } else {
         state.missed++;
-        notify('Gate missed. ' + (3 - state.missed) + ' misses left.');
+        notify((aligned ? 'Too fast for the glide gate. ' : 'Gate missed. ') +
+          Math.max(0, state.maxMisses - state.missed) + ' more misses allowed.');
       }
       state.gate++;
-      if (state.missed >= 3) state.outcome = 'Flight ended after three missed gates. Reset to try again.';
+      if (state.missed > state.maxMisses) state.outcome = 'Flight ended. This route needs ' + state.required + ' gates cleared.';
       else if (state.gate === state.gates.length) {
         state.won = true;
         state.outcome = 'Orbit reached with ' + state.passed + ' gates cleared and ' + Math.round(state.fuel) + '% boost fuel left.';
       }
+    }
+    if (!state.outcome && state.challenge && state.time >= state.challenge.timeLimit) {
+      state.outcome = 'The launch window closed. Cruise between gates to save time.';
     }
     return;
   }
@@ -116,7 +176,8 @@ function updateFlight(state, input, dt, notify) {
     state.thrust = input.has('up') && state.fuel > 0;
     state.fuel = Math.max(0, state.fuel - (state.thrust ? 12 : 0) * dt);
     state.vy += (36 - (state.thrust ? 101 : 0)) * dt;
-    state.vx = (state.vx + sideways * 107 * dt) * Math.exp(-(braking ? 4.2 : .58) * dt);
+    const bias = state.bias * Math.sin(state.time * 1.55 + .7);
+    state.vx = (state.vx + (sideways * 107 + bias) * dt) * Math.exp(-(braking ? 4.2 : .58) * dt);
     state.x = clamp(state.x + state.vx * dt, 16, WIDTH - 16);
     state.y = Math.max(34, state.y + state.vy * dt);
     if (state.y === 34 && state.vy < 0) state.vy = 0;
@@ -125,7 +186,8 @@ function updateFlight(state, input, dt, notify) {
       state.y = ground - 12;
       const centered = Math.abs(state.x - state.pad) < state.padWidth / 2 - 12;
       if (!centered) state.outcome = 'Touchdown outside the pad. Start moving sideways earlier on the next attempt.';
-      else if (Math.abs(state.vy) >= 42 || Math.abs(state.vx) >= 32) state.outcome = 'Hard landing. Brake sooner and reduce sideways drift over the pad.';
+      else if (Math.abs(state.vy) >= state.descentLimit || Math.abs(state.vx) >= state.driftLimit) state.outcome = 'Hard landing. Brake sooner and reduce sideways drift over the pad.';
+      else if (state.fuel < state.reserve) state.outcome = 'Soft landing, but the mission needs a ' + state.reserve + '% fuel reserve.';
       else {
         state.won = true;
         state.outcome = 'Soft landing confirmed. Fuel remaining: ' + Math.round(state.fuel) + '%.';
@@ -145,7 +207,8 @@ function updateFlight(state, input, dt, notify) {
   objects.beacons.forEach(([x, y], i) => {
     if (!state.collected[i] && magnitude(state.x - x, state.y - y) < 29) {
       state.collected[i] = true;
-      notify(state.collected.every(Boolean) ? 'Both beacons recovered. Brake as you enter the docking ring.' : 'Beacon recovered. One still to find.');
+      const left = state.collected.filter(value => !value).length;
+      notify(left ? 'Beacon recovered. ' + left + ' still to find.' : 'All beacons recovered. Brake as you enter the docking ring.');
     }
   });
   if (!state.invulnerable && objects.rocks.some(([x, y, r]) => magnitude(state.x - x, state.y - y) < r + 9)) {
@@ -157,10 +220,10 @@ function updateFlight(state, input, dt, notify) {
   }
   if (!state.shields) state.outcome = 'Shields depleted. Give the drifting rocks more room next time.';
   else if (state.time > state.timeLimit) state.outcome = 'Rescue time expired. Plan a shorter route between the beacons.';
-  else if (state.collected.every(Boolean) && magnitude(state.x - objects.dock[0], state.y - objects.dock[1]) < 27 &&
-      magnitude(state.vx, state.vy) < 52) {
+  else if (state.collected.every(Boolean) && magnitude(state.x - objects.dock[0], state.y - objects.dock[1]) < state.dockRadius &&
+      magnitude(state.vx - objects.dockVelocity[0], state.vy - objects.dockVelocity[1]) < state.dockLimit) {
     state.won = true;
-    state.outcome = 'Rescue complete. Both beacons recovered and the ship docked.';
+    state.outcome = 'Rescue complete. ' + state.beacons + ' beacons recovered and the ship docked.';
   }
 }
 
@@ -173,8 +236,9 @@ function updateFlight(state, input, dt, notify) {
   const viewport = canvas.parentElement;
   const cockpit = $('.arcade-cockpit');
   const area = $('#flight-arcade');
-  const difficulty = $('#mission-scenario');
+  const levelPicker = $('#mission-scenario');
   const start = $('#flight-start');
+  const next = $('#flight-next');
   const status = $('#mission-result');
   const hud = $('#flight-hud');
   const best = $('#mission-best');
@@ -189,13 +253,14 @@ function updateFlight(state, input, dt, notify) {
   const requested = new URLSearchParams(location.search).get('game');
   const game = Object.hasOwn(gameCopy, requested) ? requested : 'ascent';
   const copy = gameCopy[game];
+  const levels = arcadeCampaign[game];
   let phase = 'ready';
   let state = createFlight(game, 0);
   let priorTime = 0;
   let hudText = '';
   let needsDraw = true;
 
-  const recordKey = () => game + ':' + difficulty.selectedIndex;
+  const recordKey = () => game + ':' + levelPicker.selectedIndex;
   function showRecords() {
     const fastest = records.get(recordKey());
     best.textContent = fastest ? fastest.toFixed(1) + ' s' : '—';
@@ -229,11 +294,13 @@ function updateFlight(state, input, dt, notify) {
   }
   function reset() {
     clearInputs();
-    state = createFlight(game, difficulty.selectedIndex);
+    state = createFlight(game, levelPicker.selectedIndex);
     phase = 'ready';
     needsDraw = true;
+    next.hidden = true;
     start.textContent = 'Start mission';
-    report(gameCopy[game].ready);
+    $('#mission-objective').textContent = state.briefing || copy.objective;
+    report(state.briefing ? 'Start when you’re ready.' : copy.ready);
     showRecords();
   }
   function setUpMission() {
@@ -241,7 +308,11 @@ function updateFlight(state, input, dt, notify) {
     $('#game-exit').hash = '#mission-' + game;
     area.dataset.mission = game;
     $('#mission-title').textContent = copy.title;
-    $('#mission-objective').textContent = copy.objective;
+    for (const [index, name] of levels.entries()) {
+      levelPicker.add(new Option('Level ' + (index + 1) + ' · ' + name));
+    }
+    const firstUnfinished = levels.findIndex((_, index) => !records.has(game + ':' + index));
+    levelPicker.selectedIndex = Math.max(0, firstUnfinished);
     const labels = { left: 'Left', right: 'Right', brake: 'Brake', ...copy };
     for (const button of area.querySelectorAll('[data-input]')) {
       const text = labels[button.dataset.input];
@@ -269,9 +340,14 @@ function updateFlight(state, input, dt, notify) {
     const controlsView = touchLayout.matches ? cockpit : viewport;
     controlsView.scrollIntoView({ block: 'nearest' });
     canvas.focus({ preventScroll: true });
-    report(gameCopy[game].objective);
+    report(state.briefing ? 'Mission in progress.' : copy.objective);
   }
-  difficulty.addEventListener('change', reset);
+  levelPicker.addEventListener('change', reset);
+  next.addEventListener('click', () => {
+    levelPicker.selectedIndex += 1;
+    reset();
+    start.focus();
+  });
   start.addEventListener('click', toggleFlight);
   $('#flight-restart').addEventListener('click', reset);
   const actionKey = key => keys[key.length === 1 ? key.toLowerCase() : key];
@@ -373,21 +449,29 @@ function updateFlight(state, input, dt, notify) {
     shade.restore();
   }
   function drawAscent() {
-    const half = 85 - state.difficulty * 16;
+    const half = state.gateWidth;
     shade.save();
     shade.setLineDash([8, 10]);
     line([[WIDTH / 2, 45], [WIDTH / 2, HEIGHT]], '#507094');
     shade.restore();
     for (let i = state.gate; i < state.gates.length; i++) {
-      const { x, height } = state.gates[i];
+      const gate = state.gates[i];
+      const x = gateCenter(state, gate, i);
+      const height = gate.height;
       const y = state.y - (height - state.altitude) * .51;
       if (y < 24 || y > HEIGHT) continue;
       const color = i === state.gate ? '#ffc68d' : '#75abc9';
+      if (gate.slow) {
+        shade.save();
+        shade.setLineDash([5, 5]);
+        line([[x - half, y], [x + half, y]], '#bce8dc', 2);
+        shade.restore();
+      }
       line([[12, y], [x - half, y], [x - half, y - 18]], color, 3);
       line([[WIDTH - 12, y], [x + half, y], [x + half, y - 18]], color, 3);
       circle(x - half, y, 4, color);
       circle(x + half, y, 4, color);
-      label('GATE ' + (i + 1), x - 24, y - 13, color);
+      label(gate.slow ? 'GLIDE · ' + (i + 1) : 'GATE ' + (i + 1), x - 27, y - 13, color);
     }
     craft(state.x, state.y, clamp(state.vx / 590, -.32, .32));
   }
@@ -410,8 +494,8 @@ function updateFlight(state, input, dt, notify) {
     for (let x = 0; x < WIDTH; x += 56) line([[x, 53], [x, HEIGHT]], '#29435c');
     for (let y = 78; y < HEIGHT; y += 56) line([[0, y], [WIDTH, y]], '#29435c');
     const { beacons, rocks, dock } = movingObjects(state);
-    circle(...dock, 33, '#5eaa9c');
-    circle(...dock, 27, '#142a45');
+    circle(...dock, state.dockRadius + 6, '#5eaa9c');
+    circle(...dock, state.dockRadius, '#142a45');
     label('DOCK', dock[0] - 18, dock[1] + 4, '#b8f3dc');
     for (const [i, [x, y]] of beacons.entries()) {
       if (state.collected[i]) continue;
@@ -435,14 +519,21 @@ function updateFlight(state, input, dt, notify) {
   function readouts() {
     if (missions[game]) return missions[game].readouts(state);
     const round = value => Math.round(value);
-    if (game === 'ascent') return [
-      ['Gates', state.passed + '/7'], ['Misses', state.missed + '/3'], ['Boost', round(state.fuel) + '%'], ['Heat', round(state.heat) + '%'],
-    ];
+    if (game === 'ascent') {
+      const cleared = ['Cleared', state.passed + '/' + state.gates.length];
+      const heat = ['Heat', round(state.heat) + '%'];
+      const boost = ['Boost', round(state.fuel) + '%'];
+      if (state.challenge) {
+        const time = ['Time', Math.max(0, Math.ceil(state.challenge.timeLimit - state.time)) + 's'];
+        return [cleared, time, state.challenge.glideWindows ? ['Speed', round(state.speed)] : boost, heat];
+      }
+      return [cleared, ['Misses', state.missed + '/' + state.maxMisses], boost, heat];
+    }
     if (game === 'landing') return [
       ['Altitude', round(Math.max(0, groundAt(state, state.x) - state.y - 12))],
       ['Descent', round(state.vy)], ['Sideways', round(Math.abs(state.vx))], ['Fuel', round(state.fuel) + '%'],
     ];
-    return [['Beacons', state.collected.filter(Boolean).length + '/2'], ['Shields', state.shields],
+    return [['Beacons', state.collected.filter(Boolean).length + '/' + state.beacons], ['Shields', state.shields],
       ['Speed', round(magnitude(state.vx, state.vy))], ['Time', Math.max(0, Math.ceil(state.timeLimit - state.time)) + 's']];
   }
   const graphics = { shade, circle, line, label, reducedMotion };
@@ -462,7 +553,10 @@ function updateFlight(state, input, dt, notify) {
         clearInputs();
         start.textContent = 'Play again';
         const newBest = state.won && saveRecord();
-        report(state.outcome + (newBest ? ' New best time.' : ''), state.won ? 'pass' : 'fail');
+        next.hidden = !state.won || levelPicker.selectedIndex === levels.length - 1;
+        const complete = state.won && levels.every((_, index) => records.has(game + ':' + index));
+        report(state.outcome + (complete ? ' All ' + levels.length + ' levels complete.' : '') +
+          (newBest ? ' New best time.' : ''), state.won ? 'pass' : 'fail');
       }
     }
     if (game !== 'rover') background();

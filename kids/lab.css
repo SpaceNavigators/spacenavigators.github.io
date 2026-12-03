@@ -26,7 +26,8 @@
 .lab-game-card:hover,.lab-game-card:focus-visible { border-color:#6d8cae; }
 .lab-game-preview { position:relative; background:#142a45; }
 .lab-game-preview img { display:block; width:100%; height:auto; aspect-ratio:840/470; object-fit:cover; }
-.lab-game-complete { position:absolute; top:.55rem; right:.55rem; padding:.18rem .46rem; border-radius:.22rem; background:#d4f2e5; color:#164c42; font-size:.74rem; font-weight:750; }
+.lab-game-complete { position:absolute; top:.55rem; right:.55rem; padding:.18rem .46rem; border-radius:.22rem; background:#eef3f8; color:#18334c; font-size:.74rem; font-weight:750; }
+.lab-game-complete[data-complete="true"] { background:#d4f2e5; color:#164c42; }
 .lab-game-copy { position:relative; padding:.8rem 2.7rem .85rem .85rem; }
 .lab-game-copy h3 { font:400 clamp(1.12rem,2.05vw,1.68rem)/1.13 var(--sn-serif); letter-spacing:-.026em; }
 .lab-game-copy p { margin-top:.26rem; color:var(--sn-muted); font-size:.88rem; line-height:1.43; }
@@ -72,6 +73,8 @@
 .lab-result { margin:0 clamp(.75rem,2.4vw,1.5rem) 1rem; padding:.59rem .7rem; background:#edf4fa; border-inline-start:3px solid #718fb2; }
 .lab-result[data-outcome="pass"] { background:#e1f3ed; border-color:#378575; }
 .lab-result[data-outcome="fail"] { background:#fff0e7; border-color:#ad6743; }
+.lab-debrief { display:flex; flex-wrap:wrap; align-items:center; gap:.45rem; margin:0 clamp(.75rem,2.4vw,1.5rem) 1rem; }
+.lab-debrief .lab-result { flex:1 1 14rem; min-width:0; margin:0; }
 @media(max-width:54rem) {
   .lab-games { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }

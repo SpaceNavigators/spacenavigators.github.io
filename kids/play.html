@@ -29,8 +29,8 @@
           </div>
         </div>
         <div class="lab-difficulty">
-          <label for="mission-scenario">Difficulty
-            <select id="mission-scenario"><option>Cadet</option><option>Flight crew</option><option>Commander</option></select>
+          <label for="mission-scenario">Level
+            <select id="mission-scenario"></select>
           </label>
           <p class="lab-best">Best time <strong id="mission-best">—</strong></p>
         </div>
@@ -57,7 +57,10 @@
         </div>
       </div>
       <p class="arcade-keys" id="flight-keys"></p>
-      <p class="lab-result" id="mission-result" role="status">Start a mission when you’re ready.</p>
+      <div class="lab-debrief">
+        <p class="lab-result" id="mission-result" role="status">Start a mission when you’re ready.</p>
+        <button class="flight-button flight-primary" id="flight-next" type="button" hidden>Next level</button>
+      </div>
       <noscript><p class="lab-result">Enable JavaScript to play.</p></noscript>
     </div>
   </div>

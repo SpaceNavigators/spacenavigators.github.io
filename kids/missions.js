@@ -7,6 +7,11 @@ function createArcadeMissions({ width, height, clamp, magnitude }) {
   const charger = [407, 363];
   const samples = [[145, 139], [482, 146], [706, 320]];
   const craters = [[265, 251, 74], [573, 291, 70], [683, 119, 55], [337, 112, 43], [174, 404, 35]];
+  const roverChallenges = [
+    { sites: [[742, 112]], charger: [408, 359], craters: [[362, 277, 45]], power: 55, chargeRate: 22, scanSeconds: 2.1, timeLimit: 89, reserve: 0 },
+    { sites: [[742, 112], [292, 351]], charger: [494, 379], craters: [[379, 275, 52], [765, 232, 43]], power: 51, chargeRate: 20, scanSeconds: 2.3, timeLimit: 87, reserve: 0 },
+    { sites: [[742, 112], [292, 351], [449, 265]], charger: [471, 407], craters: [[376, 284, 56], [763, 232, 47]], power: 47, chargeRate: 18, scanSeconds: 2.5, timeLimit: 85, reserve: 12 },
+  ];
   const distance = (state, [x, y]) => magnitude(state.x - x, state.y - y);
   const remaining = state => Math.max(0, Math.ceil(state.timeLimit - state.time)) + 's';
   const percent = value => Math.round(value) + '%';
@@ -18,10 +23,16 @@ function createArcadeMissions({ width, height, clamp, magnitude }) {
   }
 
   function roverStart(difficulty) {
+    const challenge = roverChallenges[difficulty - 3];
+    const sites = [...samples, ...(challenge?.sites ?? [])];
+    const briefing = challenge ? 'Survey ' + sites.length + ' sites. Plan a recharge and return to base' +
+      (challenge.reserve ? ' with at least ' + challenge.reserve + '% battery.' : ' before time runs out.') : null;
     return {
       x: roverBase[0], y: roverBase[1], bearing: -Math.PI / 2, trail: [],
-      power: 83 - difficulty * 12, samples: [0, 0, 0],
-      scanSeconds: 1.2 + difficulty * .38, timeLimit: 100 - difficulty * 10,
+      power: challenge?.power ?? 83 - difficulty * 12, samples: Array(sites.length).fill(0),
+      sites, charger: challenge?.charger ?? charger, craters: [...craters, ...(challenge?.craters ?? [])],
+      chargeRate: challenge?.chargeRate ?? 24, reserve: challenge?.reserve ?? 0, briefing,
+      scanSeconds: challenge?.scanSeconds ?? 1.2 + difficulty * .38, timeLimit: challenge?.timeLimit ?? 100 - difficulty * 10,
       scanning: false, charging: false, crater: false,
     };
   }
@@ -31,7 +42,7 @@ function createArcadeMissions({ width, height, clamp, magnitude }) {
     const dx = axis(input, 'right', 'left');
     const dy = axis(input, 'down', 'up');
     const direction = magnitude(dx, dy) || 1;
-    const crater = craters.some(([x, y, r]) => distance(state, [x, y]) < r * .8);
+    const crater = state.craters.some(([x, y, r]) => distance(state, [x, y]) < r * .8);
     const drive = scan ? 0 : crater ? 63 : 137;
     const response = Math.min(1, dt * (scan ? 13 : 6));
     state.vx += (dx * drive / direction - state.vx) * response;
@@ -51,10 +62,10 @@ function createArcadeMissions({ width, height, clamp, magnitude }) {
     state.crater = crater;
 
     const parked = scan && speed < 16;
-    const site = parked ? samples.findIndex((point, index) => state.samples[index] < 1 && distance(state, point) < 33) : -1;
+    const site = parked ? state.sites.findIndex((point, index) => state.samples[index] < 1 && distance(state, point) < 33) : -1;
     state.scanning = site !== -1;
-    state.charging = parked && distance(state, charger) < 37;
-    state.power = clamp(state.power + dt * (state.charging ? 24 : -(
+    state.charging = parked && distance(state, state.charger) < 37;
+    state.power = clamp(state.power + dt * (state.charging ? state.chargeRate : -(
       .37 + speed / 137 * (crater ? 12 : 5.5) + (state.scanning ? 3.2 : 0)
     )), 0, 100);
     if (state.scanning) {
@@ -62,11 +73,16 @@ function createArcadeMissions({ width, height, clamp, magnitude }) {
       if (state.samples[site] === 1) notify('Sample ' + (site + 1) + ' logged. ' +
         (state.samples.every(value => value === 1) ? 'Return to base and hold Scan to park.' : 'Head to another blue marker.'));
     }
+    const parkedAtBase = parked && distance(state, roverBase) < 36 && state.samples.every(value => value === 1);
     if (state.power <= 0) state.outcome = 'The battery ran out. Try routing through the solar charger.';
     else if (state.time >= state.timeLimit) state.outcome = 'Survey time expired. Plan a shorter route back to base.';
-    else if (parked && distance(state, roverBase) < 36 && state.samples.every(value => value === 1)) {
-      finish(state, 'Survey complete. All three samples are back at base.');
+    else if (parkedAtBase && state.power >= state.reserve) {
+      finish(state, 'Survey complete. All ' + state.samples.length + ' samples are back at base.');
     }
+    if (parkedAtBase && !state.parkedAtBase && state.power < state.reserve) {
+      notify('Samples returned. Recharge and park with at least ' + state.reserve + '% battery.');
+    }
+    state.parkedAtBase = parkedAtBase;
   }
 
   function roverDraw(state, { shade, circle, line, label, reducedMotion }) {
@@ -81,21 +97,21 @@ function createArcadeMissions({ width, height, clamp, magnitude }) {
       const y = 58 + (i * 101 + 41) % (height - 60);
       circle(x, y, i % 6 === 0 ? 2.8 : 1, i % 2 ? '#ce8c6a' : '#613b40');
     }
-    for (const [x, y, radius] of craters) {
+    for (const [x, y, radius] of state.craters) {
       circle(x, y, radius, '#be7a5c');
       circle(x + 4, y - 3, radius * .87, '#674046');
       circle(x - 5, y + 4, radius * .62, '#79474a');
       if (radius > 65) label('CRATER', x - 26, y + 5, '#f0b39a');
     }
     if (state.trail.length > 1) line(state.trail, '#d994779b', 2);
-    const pads = [[roverBase, 'BASE', mint], [charger, 'CHARGE', orange]];
+    const pads = [[roverBase, 'BASE', mint], [state.charger, 'CHARGE', orange]];
     for (const [[x, y], name, color] of pads) {
       shade.strokeStyle = color;
       shade.lineWidth = 2;
       shade.strokeRect(x - 29, y - 29, 58, 58);
       label(name, x - (name.length * 3.9), y - 36, color);
     }
-    samples.forEach(([x, y], index) => {
+    state.sites.forEach(([x, y], index) => {
       const progress = state.samples[index];
       circle(x, y, 30, progress === 1 ? '#395655' : '#574957');
       shade.beginPath();
@@ -139,43 +155,61 @@ function createArcadeMissions({ width, height, clamp, magnitude }) {
   const period = 18;
   const daylight = 11;
   const contactWindows = [[5.25, 9.5], [14, 17.25]];
+  const solarChallenges = [
+    { period: 19, daylight: 10.2, windows: [[[4.4, 7.45], [13.1, 15.95]]], power: 40, steering: 63, charge: 9.2,
+      idle: 2.61, transmit: 9.6, dataRate: 7.7, timeLimit: 68, reserve: 0, briefing: 'Short ground passes leave less time to downlink. Align the panel before the link opens.' },
+    { period: 20, daylight: 9.55, windows: [[[3, 6.2], [13.2, 15.55]], [[5.9, 8.8], [15.9, 18.9]]], power: 33, steering: 60, charge: 8.9,
+      idle: 2.75, transmit: 10.2, dataRate: 7.4, timeLimit: 75, reserve: 0, briefing: 'Ground contact shifts every orbit. Read the timeline and save power through the wait.' },
+    { period: 20.5, daylight: 8.8, windows: [[[2.7, 5.45], [13.8, 16.35]], [[5.25, 8.05], [16.3, 18.65]]], power: 29, steering: 58, charge: 8.65,
+      idle: 2.9, transmit: 10.55, dataRate: 7.2, timeLimit: 79, reserve: 22, briefing: 'Downlink all data and finish with at least 22% battery. You can recharge after the last packet.' },
+  ];
 
-  function orbitalConditions(time) {
-    const cycle = time % period;
+  function orbitalConditions(state) {
+    const cycle = state.time % state.period;
+    const orbit = Math.floor(state.time / state.period);
+    const contacts = state.windows[orbit % state.windows.length];
     return {
-      cycle,
-      light: cycle < daylight,
-      contact: contactWindows.some(([start, end]) => cycle >= start && cycle < end),
-      sunAngle: Math.sin(time * .35) * 62,
+      cycle, contacts,
+      light: cycle < state.daylight,
+      contact: contacts.some(([start, end]) => cycle >= start && cycle < end),
+      sunAngle: Math.sin(state.time * .35) * 62,
     };
   }
 
   function solarStart(difficulty) {
-    return {
-      angle: -24, power: 65 - difficulty * 8, data: 0, timeLimit: 68 - difficulty * 4,
-      saving: false, sending: false, alignment: 0, ...orbitalConditions(0),
+    const settings = solarChallenges[difficulty - 3] || {
+      period, daylight, windows: [contactWindows], power: 65 - difficulty * 8, steering: 76 - difficulty * 10,
+      charge: 9.8 - .65 * difficulty, idle: 2.15 + .17 * difficulty, transmit: 8.2 + .68 * difficulty,
+      dataRate: 8.3 - .42 * difficulty, timeLimit: 68 - difficulty * 4, reserve: 0,
     };
+    const state = { ...settings, time: 0, angle: -24, data: 0, saving: false, sending: false, alignment: 0 };
+    return { ...state, ...orbitalConditions(state) };
   }
 
   function solarStep(state, input, dt, notify) {
-    const conditions = orbitalConditions(state.time);
+    const conditions = orbitalConditions(state);
     if (conditions.contact !== state.contact) {
       notify(conditions.contact ? 'Ground contact open. Hold Transmit to send data.' : 'Contact closed. Prepare power for the next pass.');
     }
     Object.assign(state, conditions);
     const steering = axis(input, 'right', 'left');
-    state.angle = clamp(state.angle + steering * (76 - state.difficulty * 10) * dt, -88, 88);
+    state.angle = clamp(state.angle + steering * state.steering * dt, -88, 88);
     state.alignment = Math.max(0, Math.cos((state.angle - state.sunAngle) * Math.PI / 180)) ** 4;
     state.saving = input.has('up');
-    state.sending = !state.saving && state.contact && input.has('down');
-    const charge = state.light ? (9.8 - .65 * state.difficulty) * state.alignment : 0;
-    const drain = (state.saving ? .65 : 2.15 + .17 * state.difficulty)
-      + (state.sending ? 8.2 + .68 * state.difficulty : 0) + Math.abs(steering) * .5;
+    state.sending = state.data < 100 && !state.saving && state.contact && input.has('down');
+    const charge = state.light ? state.charge * state.alignment : 0;
+    const drain = (state.saving ? .65 : state.idle) + (state.sending ? state.transmit : 0) + Math.abs(steering) * .5;
     state.power = clamp(state.power + (charge - drain) * dt, 0, 100);
-    if (state.sending) state.data = Math.min(100, state.data + (8.3 - .42 * state.difficulty) * dt);
+    if (state.sending) {
+      state.data = Math.min(100, state.data + state.dataRate * dt);
+      if (state.data === 100 && state.power < state.reserve) notify('Data sent. Recharge to ' + state.reserve + '% battery to finish.');
+    }
     if (state.power <= 0) state.outcome = 'Battery depleted. Charge in sunlight and save power between contacts.';
-    else if (state.data >= 100) finish(state, 'Downlink complete. All mission data reached the ground station.');
-    else if (state.time >= state.timeLimit) state.outcome = 'The last pass ended. Use more of the open contact windows.';
+    else if (state.data >= 100 && state.power >= state.reserve) finish(state, 'Downlink complete. All mission data reached the ground station.');
+    else if (state.time >= state.timeLimit) {
+      state.outcome = state.data >= 100 ? 'Data delivered, but the battery reserve is too low.' :
+        'The last pass ended. Use more of the open contact windows.';
+    }
   }
 
   function solarDraw(state, { shade, circle, line, label, reducedMotion }) {
@@ -202,7 +236,7 @@ function createArcadeMissions({ width, height, clamp, magnitude }) {
     circle(earth[0] - 44, earth[1] + 44, 7, state.contact ? mint : '#7b9dbb');
     label('GROUND', earth[0] - 71, earth[1] + 73);
 
-    const orbit = (state.cycle / period - .5) * Math.PI * 2;
+    const orbit = (state.cycle / state.period - .5) * Math.PI * 2;
     const x = earth[0] + Math.cos(orbit) * radius[0];
     const y = earth[1] + Math.sin(orbit) * radius[1];
     if (state.sending) {
@@ -238,25 +272,52 @@ function createArcadeMissions({ width, height, clamp, magnitude }) {
 
     const left = 110;
     const band = 620;
-    const offset = value => left + value / period * band;
+    const offset = value => left + value / state.period * band;
     shade.fillStyle = '#314663';
     shade.fillRect(left, 390, band, 22);
     shade.fillStyle = '#9b603e';
-    shade.fillRect(left, 390, offset(daylight) - left, 22);
-    for (const [start, end] of contactWindows) {
+    shade.fillRect(left, 390, offset(state.daylight) - left, 22);
+    for (const [start, end] of state.contacts) {
       shade.fillStyle = '#79c7b4';
       shade.fillRect(offset(start), 410, offset(end) - offset(start), 7);
     }
     line([[offset(state.cycle), 380], [offset(state.cycle), 424]], '#fff0d1', 2);
     label('SUNLIGHT', left, 444, orange);
-    label('GROUND CONTACT', offset(6.7), 444, mint);
-    label('ECLIPSE', offset(15.4), 444);
+    label('GROUND CONTACT', left + 262, 444, mint);
+    label('ECLIPSE', left + 519, 444);
   }
 
   const relayStages = [
     { entry: 1, goal: 2, mirrors: [[2, 1, 0], [2, 4, 0], [7, 4, 1], [7, 2, 0], [5, 1, 0], [8, 3, 1]] },
     { entry: 4, goal: 3, mirrors: [[3, 4, 1], [3, 1, 0], [8, 1, 0], [8, 3, 0], [6, 4, 1], [6, 2, 0]] },
     { entry: 2, goal: 4, mirrors: [[1, 2, 0], [1, 5, 1], [4, 5, 1], [4, 0, 0], [8, 0, 0], [8, 4, 0], [6, 2, 1], [6, 3, 0]] },
+  ];
+  // The paired turns describe a valid route. Decoys and barriers sit off that route.
+  function relayBoard(entry, turns, decoys, blocks) {
+    const mirrors = turns.map(([x, y], index) => {
+      const face = Number(index % 2 ? y > turns[index - 1][1] : turns[index + 1][1] > y);
+      return [x, y, face ^ Number((x + index) % 3 !== 0)];
+    });
+    return { entry, goal: turns.at(-1)[1], mirrors: [...mirrors, ...decoys], blocks };
+  }
+  const relayBoards = [
+    relayBoard(1, [[2, 1], [2, 4], [5, 4], [5, 2], [8, 2], [8, 5]],
+      [[4, 1, 0], [6, 4, 1], [9, 2, 0]], [[2, 0], [5, 5], [9, 3]]),
+    relayBoard(4, [[1, 4], [1, 1], [4, 1], [4, 3], [7, 3], [7, 0]],
+      [[3, 4, 1], [8, 1, 0], [5, 5, 1], [9, 3, 0]], [[1, 5], [4, 0], [8, 2]]),
+    relayBoard(2, [[2, 2], [2, 5], [4, 5], [4, 1], [7, 1], [7, 4], [9, 4], [9, 2]],
+      [[3, 2, 0], [6, 5, 1], [9, 0, 0]], [[2, 1], [4, 0], [7, 0], [8, 2]]),
+    relayBoard(5, [[1, 5], [1, 2], [3, 2], [3, 4], [6, 4], [6, 0], [8, 0], [8, 3]],
+      [[4, 2, 1], [5, 5, 0], [7, 1, 1], [9, 4, 0]], [[1, 1], [3, 5], [6, 5], [8, 4]]),
+    relayBoard(0, [[1, 0], [1, 3], [4, 3], [4, 5], [6, 5], [6, 2], [9, 2], [9, 4]],
+      [[2, 0, 1], [6, 1, 0], [7, 4, 1], [9, 0, 0]], [[1, 4], [4, 2], [6, 0], [9, 5]]),
+    relayBoard(3, [[2, 3], [2, 1], [4, 1], [4, 5], [7, 5], [7, 0], [9, 0], [9, 4]],
+      [[1, 5, 1], [4, 0, 1], [5, 3, 0], [8, 2, 0]], [[2, 0], [5, 4], [8, 4], [9, 5]]),
+  ];
+  const relayChallenges = [
+    { sequence: [0, 1, 2], pulses: 8, timeLimit: 125, preview: 2 },
+    { sequence: [3, 0, 4, 2], pulses: 8, timeLimit: 138, preview: 2 },
+    { sequence: [1, 3, 4, 2, 5], pulses: 8, timeLimit: 148, preview: 0 },
   ];
   const grid = { columns: 11, rows: 6, x: 106, y: 91, stepX: 62, stepY: 57 };
   const gridPoint = ([x, y]) => [grid.x + x * grid.stepX, grid.y + y * grid.stepY];
@@ -286,6 +347,7 @@ function createArcadeMissions({ width, height, clamp, magnitude }) {
       track.push([x, y]);
       if (x === grid.columns - 1 && y === state.goal) return { track, hit: true };
       if (x < 0 || x >= grid.columns || y < 0 || y >= grid.rows) break;
+      if (state.blocks.some(([column, row]) => column === x && row === y)) break;
       const mirror = state.mirrors.find(([column, row]) => column === x && row === y);
       if (mirror) [dx, dy] = mirror[2] ? [dy, dx] : [-dy, -dx];
     }
@@ -293,17 +355,26 @@ function createArcadeMissions({ width, height, clamp, magnitude }) {
   }
 
   function loadRelayStage(state, stage) {
-    const { entry, goal, mirrors } = relayStages[stage];
+    const { entry, goal, mirrors, blocks = [] } = state.boards[stage];
     state.stage = stage;
     state.entry = entry;
     state.goal = goal;
-    state.mirrors = mirrors.map(([x, y, face], index) => [x, y, (face + Number(state.difficulty > 0 && index % 3 === 2)) % 2]);
+    state.blocks = blocks;
+    state.mirrors = mirrors.map(([x, y, face], index) =>
+      [x, y, face ^ Number(state.difficulty > 0 && state.difficulty < 3 && index % 3 === 2)]);
     state.selected = 0;
     state.guide = relayTrace(state);
   }
 
   function relayStart(difficulty) {
-    const state = { difficulty, stage: 0, pulses: 9 - difficulty, timeLimit: 120 - difficulty * 12, held: new Set(), pulse: null };
+    const challenge = relayChallenges[difficulty - 3];
+    const boards = challenge ? challenge.sequence.map(index => relayBoards[index]) : relayStages;
+    const state = {
+      difficulty, boards, pulses: challenge?.pulses ?? 9 - difficulty, timeLimit: challenge?.timeLimit ?? 120 - difficulty * 12,
+      preview: challenge?.preview ?? [Infinity, 4, 2][difficulty], held: new Set(), pulse: null,
+      briefing: challenge ? 'Connect ' + boards.length + ' receivers with ' + challenge.pulses + ' pulses. Avoid the dark barriers.' +
+        (challenge.preview === 0 ? ' Trace the beam without a preview.' : '') : null,
+    };
     loadRelayStage(state, 0);
     return state;
   }
@@ -316,8 +387,8 @@ function createArcadeMissions({ width, height, clamp, magnitude }) {
       if (state.pulse.progress >= state.pulse.track.length - 1) {
         const reached = state.pulse.hit;
         state.pulse = null;
-        if (reached && state.stage === relayStages.length - 1) {
-          finish(state, 'Relay complete. All three lunar receivers got the signal.');
+        if (reached && state.stage === state.boards.length - 1) {
+          finish(state, 'Relay complete. All ' + state.boards.length + ' lunar receivers got the signal.');
         } else if (state.pulses === 0) {
           state.outcome = 'All pulses used. Line up the next receiver before transmitting.';
         } else if (reached) {
@@ -358,11 +429,19 @@ function createArcadeMissions({ width, height, clamp, magnitude }) {
     circle(...receiver, 12, '#192d44');
     label('TRANSMITTER', emitter[0] - 34, emitter[1] + 32, orange);
     label('RECEIVER', receiver[0] - 28, receiver[1] + 32, mint);
-    const preview = state.difficulty === 0 ? state.guide.track : state.guide.track.slice(0, state.difficulty === 1 ? 4 : 2);
-    shade.save();
-    shade.setLineDash([6, 6]);
-    line(preview.map(gridPoint), '#a6c0db', 2);
-    shade.restore();
+    if (state.preview) {
+      shade.save();
+      shade.setLineDash([6, 6]);
+      line(state.guide.track.slice(0, state.preview).map(gridPoint), '#a6c0db', 2);
+      shade.restore();
+    }
+    for (const block of state.blocks) {
+      const [x, y] = gridPoint(block);
+      shade.fillStyle = '#0c1829';
+      shade.fillRect(x - 15, y - 15, 30, 30);
+      line([[x - 7, y - 7], [x + 7, y + 7]], '#a5777b', 2);
+      line([[x - 7, y + 7], [x + 7, y - 7]], '#a5777b', 2);
+    }
     if (state.pulse) {
       const index = Math.min(Math.floor(state.pulse.progress), state.pulse.track.length - 2);
       const first = gridPoint(state.pulse.track[index]);
@@ -393,7 +472,7 @@ function createArcadeMissions({ width, height, clamp, magnitude }) {
       },
       start: roverStart, step: roverStep, draw: roverDraw,
       readouts: state => [
-        ['Samples', state.samples.filter(value => value === 1).length + '/3'], ['Battery', percent(state.power)],
+        ['Samples', state.samples.filter(value => value === 1).length + '/' + state.samples.length], ['Battery', percent(state.power)],
         ['Rover', state.charging ? 'Charging' : state.scanning ? 'Scanning' : state.crater ? 'Crater' : 'Ready'], ['Time', remaining(state)],
       ],
     },
@@ -421,7 +500,8 @@ function createArcadeMissions({ width, height, clamp, magnitude }) {
       },
       start: relayStart, step: relayStep, draw: relayDraw, pick: pickRelayMirror,
       readouts: state => [
-        ['Receivers', (state.won ? 3 : state.stage) + '/3'], ['Pulses', state.pulses], ['Mirror', state.selected + 1], ['Time', remaining(state)],
+        ['Receivers', (state.won ? state.boards.length : state.stage) + '/' + state.boards.length],
+        ['Pulses', state.pulses], ['Mirror', state.selected + 1], ['Time', remaining(state)],
       ],
     },
   };
