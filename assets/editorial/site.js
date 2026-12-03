@@ -14,23 +14,29 @@ if (movedPage) {
   location.replace(destination);
 }
 
-const simulatorLaunch = document.querySelector('.sim-launch');
-const simulatorSplash = document.querySelector('#sim-launch-screen');
-if (simulatorLaunch && typeof simulatorSplash?.showModal === 'function') {
+const launchTriggers = document.querySelectorAll('.sim-launch, [data-arcade-launch]');
+const launchScreen = document.querySelector('#sim-launch-screen');
+if (launchTriggers.length && typeof launchScreen?.showModal === 'function') {
   let launchTimer;
-  simulatorLaunch.addEventListener('click', (event) => {
+  for (const trigger of launchTriggers) trigger.addEventListener('click', (event) => {
     if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    if (simulatorSplash.open) return;
+    if (launchScreen.open) return;
 
-    simulatorSplash.showModal();
+    if (trigger.hasAttribute('data-arcade-launch')) {
+      const title = trigger.querySelector('h3').textContent;
+      document.querySelector('#sim-launch-status').textContent = 'Opening ' + title + '…';
+    }
+    launchScreen.showModal();
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    launchTimer = window.setTimeout(() => location.assign(simulatorLaunch.href), reducedMotion ? 180 : 850);
+    launchTimer = window.setTimeout(() => location.assign(trigger.href), reducedMotion ? 180 : 850);
   });
-  simulatorSplash.addEventListener('cancel', () => window.clearTimeout(launchTimer));
-  window.addEventListener('pageshow', () => {
+  launchScreen.addEventListener('cancel', () => window.clearTimeout(launchTimer));
+  window.addEventListener('pagehide', () => window.clearTimeout(launchTimer));
+  window.addEventListener('pageshow', (event) => {
+    if (!event.persisted) return;
     window.clearTimeout(launchTimer);
-    if (simulatorSplash.open) simulatorSplash.close();
+    if (launchScreen.open) launchScreen.close();
   });
 }
 
@@ -82,6 +88,7 @@ if (catalog) {
 
   function render() {
     const terms = normalize(search.value).split(/\s+/).filter(Boolean);
+    catalog.toggleAttribute('data-filtered', Boolean(topic || terms.length));
     let matches = 0;
 
     articles.forEach((article, id) => {

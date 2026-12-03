@@ -1,21 +1,53 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<?xml-stylesheet type="text/xsl" href="sitemap.xsl"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url><loc>https://spacenavigators.com/</loc>
     <image:image><image:loc>https://spacenavigators.com/assets/editorial/orbital-spacecraft.webp</image:loc></image:image>
+    <image:image><image:loc>https://spacenavigators.com/assets/editorial/spacecraft-test-bench.webp</image:loc></image:image>
+    <image:image><image:loc>https://spacenavigators.com/media/posts/20/DeepspaceNav.png</image:loc></image:image>
+    <image:image><image:loc>https://spacenavigators.com/media/posts/18/image.jpg</image:loc></image:image>
   </url>
   <url><loc>https://spacenavigators.com/articles/</loc>
+    <image:image><image:loc>https://spacenavigators.com/assets/editorial/spacecraft-test-bench.webp</image:loc></image:image>
+    <image:image><image:loc>https://spacenavigators.com/media/posts/20/DeepspaceNav.png</image:loc></image:image>
+    <image:image><image:loc>https://spacenavigators.com/media/posts/18/image.jpg</image:loc></image:image>
+    <image:image><image:loc>https://spacenavigators.com/media/posts/16/HInResults.png</image:loc></image:image>
+    <image:image><image:loc>https://spacenavigators.com/assets/editorial/article-previews/three-body.webp</image:loc></image:image>
+    <image:image><image:loc>https://spacenavigators.com/assets/editorial/article-previews/genetic-algorithms.webp</image:loc></image:image>
+    <image:image><image:loc>https://spacenavigators.com/media/posts/13/lunar_lander_poly.jpeg</image:loc></image:image>
+    <image:image><image:loc>https://spacenavigators.com/assets/editorial/article-previews/spacecraft-force-models.webp</image:loc></image:image>
   </url>
   <url><loc>https://spacenavigators.com/simulations/</loc>
     <image:image><image:loc>https://spacenavigators.com/assets/editorial/simulator-previews/adcs.webp</image:loc></image:image>
+    <image:image><image:loc>https://spacenavigators.com/assets/editorial/simulator-previews/orbitlab.webp</image:loc></image:image>
+    <image:image><image:loc>https://spacenavigators.com/assets/editorial/simulator-previews/rendezvous.webp</image:loc></image:image>
+    <image:image><image:loc>https://spacenavigators.com/assets/editorial/simulator-previews/navlab.webp</image:loc></image:image>
+    <image:image><image:loc>https://spacenavigators.com/assets/editorial/simulator-previews/aocs.webp</image:loc></image:image>
+    <image:image><image:loc>https://spacenavigators.com/assets/editorial/simulator-previews/cmg.webp</image:loc></image:image>
+    <image:image><image:loc>https://spacenavigators.com/assets/editorial/simulator-previews/quadcopter.webp</image:loc></image:image>
+    <image:image><image:loc>https://spacenavigators.com/assets/editorial/simulator-previews/lunar.webp</image:loc></image:image>
+    <image:image><image:loc>https://spacenavigators.com/assets/editorial/simulator-previews/mars.webp</image:loc></image:image>
+    <image:image><image:loc>https://spacenavigators.com/assets/editorial/simulator-previews/rocket.webp</image:loc></image:image>
+    <image:image><image:loc>https://spacenavigators.com/assets/editorial/simulator-previews/slosh.webp</image:loc></image:image>
+    <image:image><image:loc>https://spacenavigators.com/assets/editorial/simulator-previews/pendulum.webp</image:loc></image:image>
+    <image:image><image:loc>https://spacenavigators.com/assets/editorial/simulator-previews/budget.webp</image:loc></image:image>
+    <image:image><image:loc>https://spacenavigators.com/assets/editorial/simulator-previews/orbitplan.webp</image:loc></image:image>
   </url>
   <url><loc>https://spacenavigators.com/kids/</loc>
+    <image:image><image:loc>https://spacenavigators.com/kids/previews/ascent.webp</image:loc></image:image>
+    <image:image><image:loc>https://spacenavigators.com/kids/previews/landing.webp</image:loc></image:image>
+    <image:image><image:loc>https://spacenavigators.com/kids/previews/rescue.webp</image:loc></image:image>
+    <image:image><image:loc>https://spacenavigators.com/kids/previews/rover.webp</image:loc></image:image>
+    <image:image><image:loc>https://spacenavigators.com/kids/previews/solar.webp</image:loc></image:image>
+    <image:image><image:loc>https://spacenavigators.com/kids/previews/relay.webp</image:loc></image:image>
   </url>
   <url><loc>https://spacenavigators.com/news/</loc>
   </url>
   <url><loc>https://spacenavigators.com/about-me/</loc>
+    <image:image><image:loc>https://spacenavigators.com/assets/editorial/yajur-kumar-portrait.png</image:loc></image:image>
   </url>
   <url><loc>https://spacenavigators.com/inside-the-machines-that-test-satellites-before-they-fly/</loc><lastmod>2026-09-20</lastmod>
+    <image:image><image:loc>https://spacenavigators.com/assets/editorial/spacecraft-test-bench.webp</image:loc></image:image>
+    <image:image><image:loc>https://spacenavigators.com/media/posts/16/HInResults.png</image:loc></image:image>
   </url>
   <url><loc>https://spacenavigators.com/beyond-gnss-deep-space-navigation/</loc><lastmod>2026-07-03</lastmod>
     <image:image><image:loc>https://spacenavigators.com/media/posts/20/DeepspaceNav.png</image:loc></image:image>
@@ -30,13 +62,16 @@
   <url><loc>https://spacenavigators.com/a-real-world-guide-to-cubesat-sensor-and-actuator-selection/</loc><lastmod>2025-12-12</lastmod>
     <image:image><image:loc>https://spacenavigators.com/media/posts/18/image.jpg</image:loc></image:image>
     <image:image><image:loc>https://spacenavigators.com/media/posts/18/image-2.jpg</image:loc></image:image>
+    <image:image><image:loc>https://spacenavigators.com/media/posts/16/HInResults.png</image:loc></image:image>
   </url>
   <url><loc>https://spacenavigators.com/a-simple-guide-to-design-robust-attitude-and-orbit-controller-for-satellites/</loc><lastmod>2025-11-30</lastmod>
     <image:image><image:loc>https://spacenavigators.com/media/posts/16/HInResults.png</image:loc></image:image>
+    <image:image><image:loc>https://spacenavigators.com/media/posts/18/image.jpg</image:loc></image:image>
   </url>
   <url><loc>https://spacenavigators.com/the-three-body-problem/</loc><lastmod>2025-09-12</lastmod>
   </url>
   <url><loc>https://spacenavigators.com/genetic-algorithms-for-optimal-system-design/</loc><lastmod>2025-09-07</lastmod>
+    <image:image><image:loc>https://spacenavigators.com/media/posts/16/HInResults.png</image:loc></image:image>
   </url>
   <url><loc>https://spacenavigators.com/polynomial-guidance-in-spacecraft-navigation-an-in-depth-perspective-introduction/</loc><lastmod>2025-09-07</lastmod>
     <image:image><image:loc>https://spacenavigators.com/media/posts/13/lunar_lander_poly.jpeg</image:loc></image:image>
@@ -47,6 +82,7 @@
     <image:image><image:loc>https://spacenavigators.com/media/posts/13/example5-2.png</image:loc></image:image>
   </url>
   <url><loc>https://spacenavigators.com/satellite-gnc-force-models/</loc><lastmod>2025-08-02</lastmod>
+    <image:image><image:loc>https://spacenavigators.com/media/posts/16/HInResults.png</image:loc></image:image>
   </url>
   <url><loc>https://spacenavigators.com/articles/all-about-cubesats-2/</loc><lastmod>2025-08-03</lastmod>
   </url>

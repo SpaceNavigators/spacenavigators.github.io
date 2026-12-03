@@ -171,55 +171,47 @@ function updateFlight(state, input, dt, notify) {
   const shade = canvas.getContext('2d');
   if (!shade) return;
   const viewport = canvas.parentElement;
+  const cockpit = $('.arcade-cockpit');
   const area = $('#flight-arcade');
   const difficulty = $('#mission-scenario');
   const start = $('#flight-start');
   const status = $('#mission-result');
   const hud = $('#flight-hud');
-  const gameButtons = [...document.querySelectorAll('[data-game]')];
   const best = $('#mission-best');
-  const completions = $('#mission-completions');
-  const savedKey = 'space-navigators-arcade-times-v1';
-  const records = new Map();
+  const records = arcadeRecords.read();
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const touchLayout = matchMedia('(any-pointer: coarse)');
   const held = new Set();
   const touches = new Map();
+  const taps = new Set();
   const keys = { ArrowLeft: 'left', a: 'left', ArrowRight: 'right', d: 'right', ArrowUp: 'up', w: 'up', ArrowDown: 'down', s: 'down', ' ': 'brake' };
   const stars = Array.from({ length: 95 }, (_, i) => [((i * 257 + 93) % WIDTH), ((i * 151 + 61) % HEIGHT), i % 7 === 0 ? 1.45 : .77]);
-  let game = 'ascent';
+  const requested = new URLSearchParams(location.search).get('game');
+  const game = Object.hasOwn(gameCopy, requested) ? requested : 'ascent';
+  const copy = gameCopy[game];
   let phase = 'ready';
   let state = createFlight(game, 0);
   let priorTime = 0;
   let hudText = '';
   let needsDraw = true;
 
-  try {
-    const saved = JSON.parse(localStorage.getItem(savedKey)) || {};
-    for (const mode of Object.keys(gameCopy)) {
-      for (let level = 0; level < difficulty.options.length; level++) {
-        const key = mode + ':' + level;
-        if (Number.isFinite(saved[key]) && saved[key] > 0 && saved[key] <= 180) records.set(key, saved[key]);
-      }
-    }
-  } catch {}
-
-  const recordKey = (mode, level = difficulty.selectedIndex) => mode + ':' + level;
+  const recordKey = () => game + ':' + difficulty.selectedIndex;
   function showRecords() {
-    const fastest = records.get(recordKey(game));
+    const fastest = records.get(recordKey());
     best.textContent = fastest ? fastest.toFixed(1) + ' s' : '—';
-    const finished = gameButtons.filter(button => {
-      const completed = records.has(recordKey(button.dataset.game));
-      button.dataset.completed = String(completed);
-      return completed;
-    }).length;
-    completions.textContent = finished + ' of ' + gameButtons.length + ' missions completed';
   }
   function saveRecord() {
-    const key = recordKey(game);
+    const key = recordKey();
     const elapsed = Math.max(.1, Number(state.time.toFixed(1)));
-    if (elapsed >= (records.get(key) || Infinity)) return false;
+    for (const [saved, time] of arcadeRecords.read()) {
+      if (time < (records.get(saved) || Infinity)) records.set(saved, time);
+    }
+    if (elapsed >= (records.get(key) || Infinity)) {
+      showRecords();
+      return false;
+    }
     records.set(key, elapsed);
-    try { localStorage.setItem(savedKey, JSON.stringify(Object.fromEntries(records))); } catch {}
+    arcadeRecords.write(records);
     showRecords();
     return true;
   }
@@ -231,6 +223,7 @@ function updateFlight(state, input, dt, notify) {
   function clearInputs() {
     held.clear();
     touches.clear();
+    taps.clear();
     state.held?.clear();
     area.querySelectorAll('[data-input]').forEach(button => button.classList.remove('is-held'));
   }
@@ -243,9 +236,10 @@ function updateFlight(state, input, dt, notify) {
     report(gameCopy[game].ready);
     showRecords();
   }
-  function changeGame(next) {
-    game = next;
-    const copy = gameCopy[game];
+  function setUpMission() {
+    document.title = copy.title + ' | Space Arcade | Space Navigators';
+    $('#game-exit').hash = '#mission-' + game;
+    area.dataset.mission = game;
     $('#mission-title').textContent = copy.title;
     $('#mission-objective').textContent = copy.objective;
     const labels = { left: 'Left', right: 'Right', brake: 'Brake', ...copy };
@@ -256,9 +250,8 @@ function updateFlight(state, input, dt, notify) {
       $('#flight-' + button.dataset.input).textContent = text || '';
     }
     const keysHelp = copy.keys || 'Arrow keys or WASD steer and control thrust. Space applies the brake.';
-    $('#flight-keys').textContent = keysHelp + ' Use the on-screen controls on touch screens. Press P to pause.';
+    $('#flight-keys').textContent = keysHelp + ' Touch-screen controls are below or beside the board. Press P to pause.';
     canvas.setAttribute('aria-label', copy.title + ' game board');
-    gameButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.game === game)));
     reset();
   }
   function toggleFlight() {
@@ -273,11 +266,11 @@ function updateFlight(state, input, dt, notify) {
     if (phase === 'ended') reset();
     phase = 'running';
     start.textContent = 'Pause mission';
-    viewport.scrollIntoView({ block: 'nearest' });
+    const controlsView = touchLayout.matches ? cockpit : viewport;
+    controlsView.scrollIntoView({ block: 'nearest' });
     canvas.focus({ preventScroll: true });
     report(gameCopy[game].objective);
   }
-  gameButtons.forEach(button => button.addEventListener('click', () => changeGame(button.dataset.game)));
   difficulty.addEventListener('change', reset);
   start.addEventListener('click', toggleFlight);
   $('#flight-restart').addEventListener('click', reset);
@@ -290,9 +283,11 @@ function updateFlight(state, input, dt, notify) {
     if (event.key === ' ' && event.target.tagName === 'BUTTON') return;
     event.preventDefault();
     held.add(action);
+    if (game === 'relay' && !event.repeat) taps.add(action);
   });
   window.addEventListener('keyup', event => held.delete(actionKey(event.key)));
   window.addEventListener('blur', clearInputs);
+  window.addEventListener('pagehide', clearInputs);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && phase === 'running') toggleFlight();
   });
@@ -302,14 +297,23 @@ function updateFlight(state, input, dt, notify) {
       event.preventDefault();
       button.setPointerCapture(event.pointerId);
       touches.set(event.pointerId, button.dataset.input);
+      if (game === 'relay') taps.add(button.dataset.input);
       button.classList.add('is-held');
     });
     const release = event => {
       touches.delete(event.pointerId);
       if (![...touches.values()].includes(button.dataset.input)) button.classList.remove('is-held');
     };
+    button.addEventListener('contextmenu', event => event.preventDefault());
     for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) button.addEventListener(type, release);
   }
+  const pick = missions[game]?.pick;
+  if (pick) canvas.addEventListener('pointerdown', event => {
+    if (phase !== 'running' || event.button !== 0) return;
+    const bounds = canvas.getBoundingClientRect();
+    pick(state, (event.clientX - bounds.left) / bounds.width * WIDTH,
+      (event.clientY - bounds.top) / bounds.height * HEIGHT, Math.max(24, 22 * WIDTH / bounds.width));
+  });
 
   function circle(x, y, r, color) {
     shade.fillStyle = color;
@@ -450,7 +454,9 @@ function updateFlight(state, input, dt, notify) {
     if (phase !== 'running' && !needsDraw) return;
     needsDraw = false;
     if (phase === 'running') {
-      updateFlight(state, new Set([...held, ...touches.values()]), dt, report);
+      const input = new Set([...held, ...touches.values(), ...taps]);
+      taps.clear();
+      updateFlight(state, input, dt, report);
       if (state.outcome) {
         phase = 'ended';
         clearInputs();
@@ -474,6 +480,6 @@ function updateFlight(state, input, dt, notify) {
     const values = readouts().map(([name, value]) => '<div><small>' + name + '</small><b>' + value + '</b></div>').join('');
     if (hudText !== values) { hudText = values; hud.innerHTML = values; }
   }
-  changeGame('ascent');
+  setUpMission();
   requestAnimationFrame(frame);
 })();

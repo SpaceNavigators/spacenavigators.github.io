@@ -21,24 +21,39 @@
 .lab-picker-heading { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:.3rem 1rem; margin-bottom:.65rem; }
 .lab-picker-heading h2 { font:400 var(--sn-section-title)/1.1 var(--sn-serif); letter-spacing:-.035em; }
 .lab-picker-heading small { color:var(--sn-muted); font-size:.85rem; }
-.lab-games { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.65rem; margin-bottom:.9rem; }
-.lab-games button { position:relative; display:grid; gap:.14rem; padding:.65rem 1.55rem .65rem .8rem; min-height:3.7rem; min-width:0; text-align:left; color:var(--lab-navy); background:white; border:1px solid var(--lab-rule); border-radius:.48rem; overflow-wrap:anywhere; }
-.lab-games button:hover { border-color:#7897b9; }
-.lab-games button[aria-pressed="true"] { background:var(--lab-navy); border-color:var(--lab-navy); color:white; box-shadow:inset 0 -3px var(--lab-peach); }
-.lab-games button[data-completed="true"]::after { content:""; position:absolute; top:.75rem; right:.8rem; width:.48rem; height:.27rem; border-left:2px solid #237665; border-bottom:2px solid #237665; transform:rotate(-45deg); }
-.lab-games button[data-completed="true"][aria-pressed="true"]::after { border-color:var(--lab-mint); }
-.lab-games small { font-size:.83rem; line-height:1.3; color:var(--sn-muted); }
-.lab-games button[aria-pressed="true"] small { color:#c9daed; }
+.lab-games { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(.65rem,1.7vw,1.35rem); }
+.lab-game-card { display:grid; grid-template-rows:auto 1fr; min-width:0; overflow:hidden; scroll-margin-top:1rem; border:1px solid var(--lab-rule); border-radius:.55rem; background:white; color:var(--lab-navy); text-decoration:none; touch-action:manipulation; }
+.lab-game-card:hover,.lab-game-card:focus-visible { border-color:#6d8cae; }
+.lab-game-preview { position:relative; background:#142a45; }
+.lab-game-preview img { display:block; width:100%; height:auto; aspect-ratio:840/470; object-fit:cover; }
+.lab-game-complete { position:absolute; top:.55rem; right:.55rem; padding:.18rem .46rem; border-radius:.22rem; background:#d4f2e5; color:#164c42; font-size:.74rem; font-weight:750; }
+.lab-game-copy { position:relative; padding:.8rem 2.7rem .85rem .85rem; }
+.lab-game-copy h3 { font:400 clamp(1.12rem,2.05vw,1.68rem)/1.13 var(--sn-serif); letter-spacing:-.026em; }
+.lab-game-copy p { margin-top:.26rem; color:var(--sn-muted); font-size:.88rem; line-height:1.43; }
+.lab-game-arrow { position:absolute; top:.8rem; right:.8rem; display:grid; place-items:center; width:1.55rem; height:1.55rem; border-radius:50%; background:#e7eff8; color:#284f76; }
+.lab-game-card:is(:hover,:focus-visible) .lab-game-arrow { background:var(--lab-peach); color:var(--lab-navy); }
+@media (prefers-reduced-motion:no-preference) {
+  .lab-game-card { transition:border-color .18s, box-shadow .18s, transform .18s; }
+  .lab-game-card:hover { transform:translateY(-2px); box-shadow:0 5px 16px #20364f1f; }
+}
+.game-page { overflow-wrap:anywhere; }
+.game-topbar { position:sticky; top:0; z-index:3; background:#152a42; border-bottom:1px solid #506c8d; }
+.game-topbar-inner { display:flex; align-items:center; min-height:3.35rem; }
+.game-exit.flight-button { display:inline-flex; align-items:center; gap:.35rem; color:#fff3e1; background:#203d5a; border-color:#7491ad; text-decoration:none; }
+.game-exit.flight-button:hover { background:#2c516f; }
+.game-exit:focus-visible { outline-color:var(--lab-peach); }
+.lab-play { padding-block:clamp(.55rem,1.65vw,1.25rem) 1.6rem; }
 .lab-console { background:white; border:1px solid var(--lab-rule); border-radius:.7rem; }
 .lab-brief { display:grid; grid-template-columns:minmax(0,1fr) minmax(10rem,16rem); align-items:end; gap:1rem; padding:clamp(1rem,2.4vw,1.8rem); border-bottom:1px solid var(--lab-rule); }
-.lab-brief h2 { font:400 var(--sn-section-title)/1.1 var(--sn-serif); letter-spacing:-.035em; margin-bottom:.3rem; }
+.lab-brief h1 { font:400 var(--sn-section-title)/1.1 var(--sn-serif); letter-spacing:-.035em; margin-bottom:.3rem; }
 .lab-brief p,.lab-note { color:var(--sn-muted); }
 .lab-brief .flight-actions { margin-top:.7rem; }
 .lab-brief label { font-weight:700; font-size:.9rem; }
 .lab-brief select { display:block; width:100%; min-height:2.75rem; margin-top:.25rem; padding:.26rem .5rem; border:1px solid #9fb3cc; border-radius:.32rem; background:#f4f8fc; color:inherit; font:inherit; }
 .lab-best { display:flex; justify-content:space-between; gap:.3rem; margin-top:.35rem; font-size:.82rem; }
 .lab-best strong { color:var(--lab-navy); font:700 .85rem/1.6 var(--sn-mono); }
-.arcade-stage { padding:clamp(.45rem,1.7vw,1rem); background:#e8f0f8; }
+.arcade-cockpit,.arcade-viewport { scroll-margin-top:3.65rem; }
+.arcade-stage { min-width:0; padding:clamp(.45rem,1.7vw,1rem); background:#e8f0f8; }
 .arcade-viewport { position:relative; max-width:min(59rem,max(30rem,calc((100svh - 15rem) * 1.78))); margin-inline:auto; overflow:hidden; border:1px solid #6385a9; border-radius:.48rem; background:#091424; }
 .arcade-viewport canvas { display:block; width:100%; height:auto; touch-action:pan-y; }
 .arcade-viewport canvas:focus-visible { outline:2px solid #ffc58a; outline-offset:-3px; }
@@ -47,22 +62,28 @@
 .arcade-hud small { display:block; color:#d1e1f4; font-size:.78rem; }
 .arcade-hud b { font:700 clamp(.77rem,1.8vw,1.17rem)/1.2 var(--sn-mono); overflow-wrap:anywhere; }
 .arcade-controls { display:flex; justify-content:center; padding:.8rem clamp(.75rem,2.4vw,1.5rem) .38rem; }
-.flight-actions,.flight-pilot { display:flex; flex-wrap:wrap; gap:.35rem; }
+.flight-actions,.flight-pilot,.flight-steering,.flight-tools { display:flex; flex-wrap:wrap; gap:.35rem; }
 .flight-button { font:700 .9rem/1.2 var(--sn-sans); color:var(--lab-navy); background:#edf4fa; min-height:2.75rem; min-width:2.75rem; padding:.45rem .6rem; border:1px solid #a9bdd4; border-radius:.35rem; }
 .flight-button:hover { background:#e0effa; }
 .flight-button.flight-primary { background:var(--lab-peach); border-color:#c8874f; }
-.flight-pilot button { touch-action:none; user-select:none; }
+.flight-pilot button { touch-action:none; user-select:none; -webkit-touch-callout:none; }
 .flight-pilot .is-held { color:white; background:#285075; }
 .arcade-keys { margin:.3rem clamp(.75rem,2.4vw,1.5rem) .6rem; color:var(--sn-muted); font-size:.85rem; }
 .lab-result { margin:0 clamp(.75rem,2.4vw,1.5rem) 1rem; padding:.59rem .7rem; background:#edf4fa; border-inline-start:3px solid #718fb2; }
 .lab-result[data-outcome="pass"] { background:#e1f3ed; border-color:#378575; }
 .lab-result[data-outcome="fail"] { background:#fff0e7; border-color:#ad6743; }
+@media(max-width:54rem) {
+  .lab-games { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
 @media(max-width:45rem) {
   .lab-hero-inner { grid-template-columns:minmax(0,1fr) minmax(5rem,.43fr); gap:.5rem; }
   .lab-hero-art { min-height:12.5rem; }
   .lab-hero-art .lab-planet { left:8%; top:22%; }
   .lab-hero-art .lab-rocket { left:66%; top:45%; transform:translate(-50%,-25%) rotate(28deg) scale(.72); }
-  .lab-brief { grid-template-columns:1fr; }
+  .lab-brief { grid-template-columns:minmax(0,1fr); gap:.55rem; padding:.72rem; }
+  .lab-difficulty { display:flex; flex-wrap:wrap; align-items:end; justify-content:space-between; gap:.4rem; }
+  .lab-difficulty label { flex:1; }
+  .lab-best { display:grid; justify-content:end; justify-items:end; gap:.12rem; min-width:5.2rem; margin:0 0 .42rem; }
   .arcade-hud { inset:.24rem .24rem auto; gap:.2rem; }
   .arcade-hud div { padding:.18rem .23rem; }
   .arcade-hud small { font-size:.68rem; }
@@ -70,10 +91,39 @@
 @media(max-width:34rem) {
   .lab-hero-inner { grid-template-columns:1fr; }
   .lab-hero-art { display:none; }
-  .lab-games { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.35rem; }
-  .lab-games button { padding:.47rem 1.05rem .47rem .46rem; font-size:.86rem; line-height:1.22; }
-  .lab-games button[data-completed="true"]::after { right:.45rem; }
-  .lab-games small { font-size:.75rem; }
   .flight-button { padding:.38rem .43rem; font-size:.82rem; }
+}
+@media(max-width:36rem) {
+  .lab-games { grid-template-columns:minmax(0,1fr); }
+  .lab-game-copy { padding-block:.62rem .75rem; }
+}
+@media(max-width:45rem), (any-pointer:coarse) {
+  .arcade-hud { position:relative; inset:auto; gap:.22rem; padding:.24rem; background:#102138; }
+  .arcade-hud div { padding:.16rem .24rem; }
+  .arcade-hud small { font-size:.69rem; }
+}
+@media(any-pointer:coarse) {
+  .flight-pilot { width:min(100%,59rem); justify-content:space-between; }
+  .flight-pilot button { min-height:3rem; min-width:3rem; }
+}
+@media(any-pointer:coarse) and (max-width:38rem) {
+  .flight-pilot { display:grid; grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr); gap:.6rem; align-items:start; }
+  .flight-steering,.flight-tools { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .flight-pilot button { min-width:0; padding-inline:.25rem; }
+  .flight-tools button:last-child:nth-child(3) { grid-column:1/-1; }
+}
+@media(any-pointer:coarse) and (orientation:landscape) and (max-height:36rem) {
+  .game-topbar-inner { min-height:3rem; }
+  .lab-brief { grid-template-columns:minmax(0,1fr) minmax(7.5rem,23%); padding:.48rem .62rem; }
+  .lab-brief h1 { font-size:1.25rem; }
+  .lab-brief p { font-size:.82rem; line-height:1.3; }
+  .lab-brief .flight-actions { margin-top:.35rem; }
+  .arcade-cockpit { display:grid; grid-template-columns:minmax(0,1fr) minmax(8rem,24%); align-items:center; background:#e8f0f8; }
+  .arcade-viewport { max-width:min(100%,calc(max(9rem,100svh - 12rem) * 1.78)); }
+  .arcade-controls { padding:.34rem; }
+  .flight-pilot { display:grid; grid-template-columns:minmax(0,1fr); gap:.4rem; }
+  .flight-steering,.flight-tools { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .flight-pilot button { min-width:0; font-size:.78rem; }
+  .flight-tools button:last-child { grid-column:1/-1; }
 }
 

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, follow">
+<title>Space Arcade | Space Navigators</title>
+<link rel="icon" href="../assets/editorial/favicon.png" type="image/png" sizes="192x192">
+<link rel="stylesheet" href="../assets/editorial/theme.css">
+<link rel="stylesheet" href="../assets/editorial/site.css">
+<link rel="stylesheet" href="lab.css">
+</head>
+<body>
+<main class="kids-lab game-page" id="main">
+  <div class="game-topbar">
+    <div class="frame game-topbar-inner">
+      <a class="flight-button game-exit" href="index.html#missions" id="game-exit"><span aria-hidden="true">←</span> Exit game</a>
+    </div>
+  </div>
+  <div class="frame lab-play">
+    <div class="lab-console" id="flight-arcade">
+      <header class="lab-brief">
+        <div>
+          <h1 id="mission-title">Space Arcade</h1>
+          <p id="mission-objective"></p>
+          <div class="flight-actions">
+            <button class="flight-button flight-primary" id="flight-start" type="button">Start mission</button>
+            <button class="flight-button" id="flight-restart" type="button">Reset</button>
+          </div>
+        </div>
+        <div class="lab-difficulty">
+          <label for="mission-scenario">Difficulty
+            <select id="mission-scenario"><option>Cadet</option><option>Flight crew</option><option>Commander</option></select>
+          </label>
+          <p class="lab-best">Best time <strong id="mission-best">—</strong></p>
+        </div>
+      </header>
+      <div class="arcade-cockpit">
+        <div class="arcade-stage">
+          <div class="arcade-viewport">
+            <div class="arcade-hud" id="flight-hud"></div>
+            <canvas aria-describedby="flight-keys" aria-label="Space game board" height="470" id="flight-canvas" tabindex="0" width="840">This game needs a browser that supports Canvas.</canvas>
+          </div>
+        </div>
+        <div class="arcade-controls">
+          <div aria-label="Mission controls" class="flight-pilot" role="group">
+            <div class="flight-steering">
+              <button class="flight-button" data-input="left" type="button"><span aria-hidden="true">←</span> <span id="flight-left">Left</span></button>
+              <button class="flight-button" data-input="right" type="button"><span aria-hidden="true">→</span> <span id="flight-right">Right</span></button>
+            </div>
+            <div class="flight-tools">
+              <button class="flight-button" data-input="up" type="button"><span aria-hidden="true">↑</span> <span id="flight-up">Boost</span></button>
+              <button class="flight-button" data-input="down" type="button"><span aria-hidden="true">↓</span> <span id="flight-down">Glide</span></button>
+              <button class="flight-button" data-input="brake" type="button"><span id="flight-brake">Brake</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="arcade-keys" id="flight-keys"></p>
+      <p class="lab-result" id="mission-result" role="status">Start a mission when you’re ready.</p>
+      <noscript><p class="lab-result">Enable JavaScript to play.</p></noscript>
+    </div>
+  </div>
+</main>
+<script defer src="progress.js"></script>
+<script defer src="missions.js"></script>
+<script defer src="lab.js"></script>
+</body>
+</html>

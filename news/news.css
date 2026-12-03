@@ -1,4 +1,12 @@
-.space-news { --paper:#f5f3ee; --rule:#d9d5cb; --ochre:#865332; --flight-ink:#13263d; --flight-muted:#c1d4e7; --flight-rule:#415972; --flight-amber:#ffd19c; background:var(--paper); }
+@font-face {
+  font-family:"DSEG7 Classic";
+  src:url("DSEG7Classic-Bold.woff2") format("woff2");
+  font-style:normal;
+  font-weight:700;
+  font-display:swap;
+  unicode-range:U+002D,U+0030-003A;
+}
+.space-news { --paper:#f5f3ee; --rule:#d9d5cb; --ochre:#865332; --flight-ink:#13263d; --flight-muted:#c1d4e7; --flight-rule:#415972; --flight-amber:#ffd19c; --flight-digits:"DSEG7 Classic",var(--sn-mono); background:var(--paper); }
 .news-masthead { background:linear-gradient(112deg,#101f33 10%,#1b3854 100%); color:#faf3e6; border-bottom:2px solid #dca974; overflow:hidden; }
 .news-masthead-inner { padding-block:clamp(1.5rem,3vw,2.75rem); }
 .news-masthead h1 { font:400 var(--sn-page-title)/1.07 var(--sn-serif); letter-spacing:-.043em; margin:0 0 .55rem; }
@@ -7,7 +15,20 @@
 .news-clock-readout { position:relative; z-index:1; min-width:0; }
 .news-clock-label { color:#ffd19c; font-size:.66rem; letter-spacing:.12em; text-transform:uppercase; font-weight:800; }
 .news-utc { display:grid; line-height:1.23; color:#f9f5e9; }
-#news-utc-time { font:600 1.65rem/1.16 var(--sn-mono); letter-spacing:-.045em; font-variant-numeric:tabular-nums; }
+#news-utc-time {
+  width:max-content;
+  max-width:100%;
+  margin-block:.25rem .33rem;
+  border:1px solid #476277;
+  border-radius:.23rem;
+  padding:.45rem .51rem .38rem;
+  background:#0b1827;
+  color:#a8e6f4;
+  box-shadow:inset 0 2px 4px rgb(0 0 0 / .32);
+  font:700 1.58rem/1.1 var(--flight-digits);
+  text-shadow:0 0 .65rem rgb(78 199 224 / .25);
+  font-variant-numeric:tabular-nums;
+}
 #news-utc-date { color:#e2eaf4; font-size:.78rem; }
 .news-orbits { position:absolute; inset:0 0 0 auto; width:7rem; opacity:.45; overflow:hidden; background:
   radial-gradient(circle at 19% 32%,#c9ddf0 1px,transparent 2px),
@@ -44,9 +65,9 @@
 .launch-feature h3 { font:400 1.47rem/1.08 var(--sn-serif); letter-spacing:-.025em; margin:.24rem 0 .12rem; }
 .launch-vehicle { color:var(--flight-muted); font-size:.77rem; line-height:1.32; }
 .launch-countdown { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.22rem; margin:.48rem 0 .32rem; }
-.launch-countdown>div { min-width:0; padding:.19rem .11rem .21rem; display:grid; justify-items:center; background:#0c1c2e; border:1px solid #405771; border-radius:.2rem; }
-.launch-countdown strong { color:#fff1db; font:600 1.25rem/1.1 var(--sn-mono); font-variant-numeric:tabular-nums; }
-.launch-countdown span { color:#bfd2e6; font-size:.57rem; font-weight:700; text-transform:uppercase; }
+.launch-countdown>div { min-width:0; padding:.36rem .1rem .24rem; display:grid; justify-items:center; gap:.18rem; background:#0b1827; border:1px solid #4b5e72; border-radius:.22rem; box-shadow:inset 0 2px 4px rgb(0 0 0 / .32); }
+.launch-countdown strong { color:var(--flight-amber); font:700 1.21rem/1.15 var(--flight-digits); font-variant-numeric:tabular-nums; text-shadow:0 0 .48rem rgb(255 170 92 / .22); }
+.launch-countdown span { color:#bfd2e6; font-size:.56rem; font-weight:700; text-transform:uppercase; }
 .launch-countdown-note { color:#e2e8ee; font-size:.73rem; line-height:1.36; margin:.38rem 0; }
 .launch-countdown-note:empty { display:none; }
 .launch-target-line { color:#f9ebd9; margin-top:.3rem; font-size:.77rem; font-weight:650; }

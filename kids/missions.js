@@ -261,6 +261,19 @@ function createArcadeMissions({ width, height, clamp, magnitude }) {
   const grid = { columns: 11, rows: 6, x: 106, y: 91, stepX: 62, stepY: 57 };
   const gridPoint = ([x, y]) => [grid.x + x * grid.stepX, grid.y + y * grid.stepY];
 
+  function pickRelayMirror(state, x, y, radius) {
+    if (state.pulse) return;
+    let nearest = radius;
+    state.mirrors.forEach((mirror, index) => {
+      const [mx, my] = gridPoint(mirror);
+      const distance = magnitude(x - mx, y - my);
+      if (distance < nearest) {
+        nearest = distance;
+        state.selected = index;
+      }
+    });
+  }
+
   function relayTrace(state) {
     let x = 0;
     let y = state.entry;
@@ -404,9 +417,9 @@ function createArcadeMissions({ width, height, clamp, magnitude }) {
         objective: 'Turn mirrors to guide a light pulse to each of three receivers on the Moon.',
         left: 'Previous mirror', right: 'Next mirror', up: 'Rotate mirror', down: null, brake: 'Send pulse',
         ready: 'Select and rotate a mirror, then send a pulse once the path reaches the receiver. Pulses are limited.',
-        keys: 'Left and Right select a mirror. Tap Up to rotate it, then Space or Send pulse to test the route.',
+        keys: 'Tap a mirror or select it with Left and Right. Use Rotate mirror or Up, then Send pulse or Space.',
       },
-      start: relayStart, step: relayStep, draw: relayDraw,
+      start: relayStart, step: relayStep, draw: relayDraw, pick: pickRelayMirror,
       readouts: state => [
         ['Receivers', (state.won ? 3 : state.stage) + '/3'], ['Pulses', state.pulses], ['Mirror', state.selected + 1], ['Time', remaining(state)],
       ],
