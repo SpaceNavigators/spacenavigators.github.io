@@ -332,12 +332,11 @@ main:where(:not(:has(.home-hero))) .section-head h2 { font-size: var(--sn-sectio
   padding-inline-start: .8rem;
   border-inline-start: 2px solid var(--amber);
 }
-.resume-assignment {
+.resume-current-position {
   color: var(--amber);
   font-size: 1.02rem;
   font-weight: 650;
 }
-.resume-current-position { color: #dce8f8; font-size: .95rem; }
 .resume-location { color: #dce8f8; font-size: .95rem; }
 .resume-contact {
   display: flex;
