@@ -141,9 +141,9 @@ function updateFlight(state, input, dt, notify) {
     state.altitude += state.speed * dt;
     state.heat = clamp(state.heat + (state.thrust ? 23 : -31) * dt, 0, 100);
     state.fuel = Math.max(0, state.fuel - (state.thrust ? 6 : 0) * dt);
-    if (state.heat >= 100) {
+    if (state.heat >= 100 && !state.overheated) {
       state.overheated = true;
-      notify('Engine hot. Glide to cool it down.');
+      notify('Engine hot. Glide to cool it down.', 'heat');
     }
     state.vx = (state.vx + (sideways * 585 + Math.sin(state.time * 1.9) * state.difficulty * 18) * dt)
       * Math.exp(-(braking ? 5 : 2.4) * dt);
@@ -153,11 +153,11 @@ function updateFlight(state, input, dt, notify) {
       const aligned = Math.abs(state.x - gateCenter(state, gate, state.gate)) < state.gateWidth;
       if (aligned && (!gate.slow || state.speed <= 98)) {
         state.passed++;
-        notify('Gate cleared. Line up for the next one.');
+        notify('Gate cleared. Line up for the next one.', 'gate');
       } else {
         state.missed++;
         notify((aligned ? 'Too fast for the glide gate. ' : 'Gate missed. ') +
-          Math.max(0, state.maxMisses - state.missed) + ' more misses allowed.');
+          Math.max(0, state.maxMisses - state.missed) + ' more misses allowed.', 'miss');
       }
       state.gate++;
       if (state.missed > state.maxMisses) state.outcome = 'Flight ended. This route needs ' + state.required + ' gates cleared.';
@@ -208,7 +208,7 @@ function updateFlight(state, input, dt, notify) {
     if (!state.collected[i] && magnitude(state.x - x, state.y - y) < 29) {
       state.collected[i] = true;
       const left = state.collected.filter(value => !value).length;
-      notify(left ? 'Beacon recovered. ' + left + ' still to find.' : 'All beacons recovered. Brake as you enter the docking ring.');
+      notify(left ? 'Beacon recovered. ' + left + ' still to find.' : 'All beacons recovered. Brake as you enter the docking ring.', 'beacon');
     }
   });
   if (!state.invulnerable && objects.rocks.some(([x, y, r]) => magnitude(state.x - x, state.y - y) < r + 9)) {
@@ -216,7 +216,7 @@ function updateFlight(state, input, dt, notify) {
     state.invulnerable = 1.6;
     state.vx *= -.45;
     state.vy *= -.45;
-    notify('Debris strike. Shields remaining: ' + state.shields + '.');
+    notify('Debris strike. Shields remaining: ' + state.shields + '.', 'impact');
   }
   if (!state.shields) state.outcome = 'Shields depleted. Give the drifting rocks more room next time.';
   else if (state.time > state.timeLimit) state.outcome = 'Rescue time expired. Plan a shorter route between the beacons.';
@@ -242,6 +242,7 @@ function updateFlight(state, input, dt, notify) {
   const status = $('#mission-result');
   const hud = $('#flight-hud');
   const best = $('#mission-best');
+  const sound = createArcadeAudio($('#game-sound'));
   const records = arcadeRecords.read();
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const touchLayout = matchMedia('(any-pointer: coarse)');
@@ -254,6 +255,10 @@ function updateFlight(state, input, dt, notify) {
   const game = Object.hasOwn(gameCopy, requested) ? requested : 'ascent';
   const copy = gameCopy[game];
   const levels = arcadeCampaign[game];
+  const surveyHint = missions[game]?.surveyHint;
+  const survey = surveyHint ? $('#rover-survey') : null;
+  const guidance = survey?.querySelector('#rover-guidance');
+  const waypoints = survey?.querySelector('.rover-waypoints');
   let phase = 'ready';
   let state = createFlight(game, 0);
   let priorTime = 0;
@@ -285,15 +290,45 @@ function updateFlight(state, input, dt, notify) {
     status.textContent = message;
     status.dataset.outcome = outcome;
   }
+  function gameEvent(message, cue) {
+    if (message) report(message);
+    if (cue) sound.play(cue);
+  }
+  function updateSurvey() {
+    if (!survey) return;
+    if (waypoints.children.length !== state.samples.length) {
+      waypoints.replaceChildren(...state.samples.map((_, index) => {
+        const item = document.createElement('li');
+        const label = document.createElement('strong');
+        label.textContent = 'S' + (index + 1);
+        item.append(label, document.createElement('span'));
+        return item;
+      }));
+    }
+    state.samples.forEach((progress, index) => {
+      const item = waypoints.children[index];
+      const label = item.lastElementChild;
+      const mode = progress === 1 ? 'logged' : state.scanning && state.zone?.site === index ? 'scanning' : 'pending';
+      const text = mode === 'logged' ? 'Logged' : progress > 0 || mode === 'scanning' ?
+        Math.floor(progress * 100) + '%' : 'Pending';
+      if (item.dataset.state !== mode) item.dataset.state = mode;
+      if (label.textContent !== text) label.textContent = text;
+    });
+    const hint = phase === 'paused' ? 'Resume to continue the survey.' : surveyHint(state);
+    if (guidance.textContent !== hint) guidance.textContent = hint;
+    survey.hidden = false;
+  }
   function clearInputs() {
     held.clear();
     touches.clear();
     taps.clear();
     state.held?.clear();
+    sound.thrust(false);
     area.querySelectorAll('[data-input]').forEach(button => button.classList.remove('is-held'));
   }
   function reset() {
     clearInputs();
+    sound.silence();
     state = createFlight(game, levelPicker.selectedIndex);
     phase = 'ready';
     needsDraw = true;
@@ -302,6 +337,7 @@ function updateFlight(state, input, dt, notify) {
     $('#mission-objective').textContent = state.briefing || copy.objective;
     report(state.briefing ? 'Start when you’re ready.' : copy.ready);
     showRecords();
+    updateSurvey();
   }
   function setUpMission() {
     document.title = copy.title + ' | Space Arcade | Space Navigators';
@@ -323,6 +359,7 @@ function updateFlight(state, input, dt, notify) {
     const keysHelp = copy.keys || 'Arrow keys or WASD steer and control thrust. Space applies the brake.';
     $('#flight-keys').textContent = keysHelp + ' Touch-screen controls are below or beside the board. Press P to pause.';
     canvas.setAttribute('aria-label', copy.title + ' game board');
+    if (survey) canvas.setAttribute('aria-describedby', 'flight-keys rover-guidance');
     reset();
   }
   function toggleFlight() {
@@ -330,11 +367,14 @@ function updateFlight(state, input, dt, notify) {
       phase = 'paused';
       needsDraw = true;
       clearInputs();
+      sound.silence();
       start.textContent = 'Resume mission';
       report('Mission paused.');
       return;
     }
     if (phase === 'ended') reset();
+    sound.activate();
+    if (phase === 'ready') sound.play('start');
     phase = 'running';
     start.textContent = 'Pause mission';
     const controlsView = touchLayout.matches ? cockpit : viewport;
@@ -363,9 +403,14 @@ function updateFlight(state, input, dt, notify) {
   });
   window.addEventListener('keyup', event => held.delete(actionKey(event.key)));
   window.addEventListener('blur', clearInputs);
-  window.addEventListener('pagehide', clearInputs);
+  window.addEventListener('pagehide', () => {
+    clearInputs();
+    sound.silence();
+  });
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden && phase === 'running') toggleFlight();
+    if (!document.hidden) return;
+    if (phase === 'running') toggleFlight();
+    else sound.silence();
   });
   for (const button of area.querySelectorAll('[data-input]')) {
     button.addEventListener('pointerdown', event => {
@@ -547,17 +592,19 @@ function updateFlight(state, input, dt, notify) {
     if (phase === 'running') {
       const input = new Set([...held, ...touches.values(), ...taps]);
       taps.clear();
-      updateFlight(state, input, dt, report);
+      updateFlight(state, input, dt, gameEvent);
       if (state.outcome) {
         phase = 'ended';
         clearInputs();
+        sound.silence();
+        sound.play(state.won ? 'success' : 'failure');
         start.textContent = 'Play again';
         const newBest = state.won && saveRecord();
         next.hidden = !state.won || levelPicker.selectedIndex === levels.length - 1;
         const complete = state.won && levels.every((_, index) => records.has(game + ':' + index));
         report(state.outcome + (complete ? ' All ' + levels.length + ' levels complete.' : '') +
           (newBest ? ' New best time.' : ''), state.won ? 'pass' : 'fail');
-      }
+      } else sound.thrust(state.thrust);
     }
     if (game !== 'rover') background();
     if (missions[game]) missions[game].draw(state, graphics);
@@ -573,6 +620,7 @@ function updateFlight(state, input, dt, notify) {
     }
     const values = readouts().map(([name, value]) => '<div><small>' + name + '</small><b>' + value + '</b></div>').join('');
     if (hudText !== values) { hudText = values; hud.innerHTML = values; }
+    updateSurvey();
   }
   setUpMission();
   requestAnimationFrame(frame);

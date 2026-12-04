@@ -8,8 +8,8 @@
 }
 .space-news { --paper:#f5f3ee; --rule:#d9d5cb; --ochre:#865332; --flight-ink:#13263d; --flight-muted:#c1d4e7; --flight-rule:#415972; --flight-amber:#ffd19c; --flight-digits:"DSEG7 Classic",var(--sn-mono); background:var(--paper); }
 .news-masthead { background:linear-gradient(112deg,#101f33 10%,#1b3854 100%); color:#faf3e6; border-bottom:2px solid #dca974; overflow:hidden; }
-.news-masthead-inner { padding-block:clamp(1.5rem,3vw,2.75rem); }
-.news-masthead h1 { font:400 var(--sn-page-title)/1.07 var(--sn-serif); letter-spacing:-.043em; margin:0 0 .55rem; }
+.news-masthead-inner { padding-block:clamp(1.25rem,2.55vw,2.1rem); }
+.news-masthead h1 { font:400 clamp(1.65rem,2.7vw,2.35rem)/1.1 var(--sn-serif); letter-spacing:-.037em; margin:0 0 .5rem; text-wrap:balance; }
 .news-masthead p { color:#d4e1f1; max-width:68ch; font-size:clamp(.95rem,1.45vw,1.13rem); }
 .news-clock { isolation:isolate; position:relative; padding:.7rem .8rem .45rem; border-radius:.35rem; background:#183249; overflow:hidden; }
 .news-clock-readout { position:relative; z-index:1; min-width:0; }
@@ -93,7 +93,7 @@
 .launch-more { margin:.32rem .52rem; }
 .launch-feed-note { margin:.39rem 0 0; color:#4b596c; font-size:.72rem; line-height:1.32; }
 .news-stories { min-width:0; }
-.news-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:.65rem; padding:.32rem 0 .55rem; border-bottom:1px solid var(--rule); }
+.news-toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.65rem; padding:.32rem 0 .55rem; border-bottom:1px solid var(--rule); }
 .news-filters { display:flex; flex-wrap:wrap; gap:.4rem; }
 .news-toolbar button[aria-pressed="true"] { color:white; background:#223c59; border-color:#223c59; }
 .news-status { margin:.65rem 0 1rem; font-size:.88rem; color:#4b596c; overflow-wrap:anywhere; }
@@ -171,7 +171,6 @@
 }
 @media(max-width:38rem) {
   .news-grid,.news-video-layout { grid-template-columns:1fr; }
-  .news-masthead h1 { max-width:22ch; }
   .news-digest { display:block; }
   .news-digest .news-article+.news-article { border-top:1px solid var(--rule); }
   .news-digest .news-article { display:flow-root; }

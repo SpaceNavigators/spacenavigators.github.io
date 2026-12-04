@@ -15,6 +15,7 @@
   <div class="game-topbar">
     <div class="frame game-topbar-inner">
       <a class="flight-button game-exit" href="index.html#missions" id="game-exit"><span aria-hidden="true">←</span> Exit game</a>
+      <button class="flight-button game-sound" id="game-sound" type="button" aria-pressed="true" hidden>Sound effects <span aria-hidden="true">On</span></button>
     </div>
   </div>
   <div class="frame lab-play">
@@ -56,6 +57,13 @@
           </div>
         </div>
       </div>
+      <section class="rover-survey" id="rover-survey" aria-labelledby="rover-survey-title" hidden>
+        <div class="rover-survey-heading">
+          <h2 id="rover-survey-title">Survey log</h2>
+          <p id="rover-guidance"></p>
+        </div>
+        <ol class="rover-waypoints" aria-label="Survey waypoints"></ol>
+      </section>
       <p class="arcade-keys" id="flight-keys"></p>
       <div class="lab-debrief">
         <p class="lab-result" id="mission-result" role="status">Start a mission when you’re ready.</p>
@@ -67,6 +75,7 @@
 </main>
 <script defer src="progress.js"></script>
 <script defer src="missions.js"></script>
+<script defer src="sound.js"></script>
 <script defer src="lab.js"></script>
 </body>
 </html>

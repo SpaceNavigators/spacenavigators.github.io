@@ -6,6 +6,7 @@ function createArcadeMissions({ width, height, clamp, magnitude }) {
   const roverBase = [94, 353];
   const charger = [407, 363];
   const samples = [[145, 139], [482, 146], [706, 320]];
+  const roverRadius = { base: 42, charger: 44, sample: 39 };
   const craters = [[265, 251, 74], [573, 291, 70], [683, 119, 55], [337, 112, 43], [174, 404, 35]];
   const roverChallenges = [
     { sites: [[742, 112]], charger: [408, 359], craters: [[362, 277, 45]], power: 55, chargeRate: 22, scanSeconds: 2.1, timeLimit: 89, reserve: 0 },
@@ -25,7 +26,7 @@ function createArcadeMissions({ width, height, clamp, magnitude }) {
   function roverStart(difficulty) {
     const challenge = roverChallenges[difficulty - 3];
     const sites = [...samples, ...(challenge?.sites ?? [])];
-    const briefing = challenge ? 'Survey ' + sites.length + ' sites. Plan a recharge and return to base' +
+    const briefing = challenge ? 'Log ' + sites.length + ' waypoints. Plan a recharge and return to base' +
       (challenge.reserve ? ' with at least ' + challenge.reserve + '% battery.' : ' before time runs out.') : null;
     return {
       x: roverBase[0], y: roverBase[1], bearing: -Math.PI / 2, trail: [],
@@ -33,18 +34,26 @@ function createArcadeMissions({ width, height, clamp, magnitude }) {
       sites, charger: challenge?.charger ?? charger, craters: [...craters, ...(challenge?.craters ?? [])],
       chargeRate: challenge?.chargeRate ?? 24, reserve: challenge?.reserve ?? 0, briefing,
       scanSeconds: challenge?.scanSeconds ?? 1.2 + difficulty * .38, timeLimit: challenge?.timeLimit ?? 100 - difficulty * 10,
-      scanning: false, charging: false, crater: false,
+      scanning: false, charging: false, parked: true, zone: { kind: 'base' }, crater: false,
     };
   }
 
+  function roverZone(state) {
+    if (distance(state, state.charger) <= roverRadius.charger) return { kind: 'charger' };
+    if (distance(state, roverBase) <= roverRadius.base) return { kind: 'base' };
+    const site = state.sites.findIndex(point => distance(state, point) <= roverRadius.sample);
+    return site < 0 ? null : { kind: 'sample', site };
+  }
+
   function roverStep(state, input, dt, notify) {
-    const scan = input.has('brake');
+    const brake = input.has('brake');
     const dx = axis(input, 'right', 'left');
     const dy = axis(input, 'down', 'up');
+    const driving = !brake && Boolean(dx || dy);
     const direction = magnitude(dx, dy) || 1;
     const crater = state.craters.some(([x, y, r]) => distance(state, [x, y]) < r * .8);
-    const drive = scan ? 0 : crater ? 63 : 137;
-    const response = Math.min(1, dt * (scan ? 13 : 6));
+    const drive = driving ? (crater ? 63 : 137) : 0;
+    const response = !driving && state.zone ? 1 : Math.min(1, dt * (brake ? 18 : 6));
     state.vx += (dx * drive / direction - state.vx) * response;
     state.vy += (dy * drive / direction - state.vy) * response;
     state.x = clamp(state.x + state.vx * dt, 24, width - 24);
@@ -58,34 +67,75 @@ function createArcadeMissions({ width, height, clamp, magnitude }) {
         if (state.trail.length > 76) state.trail.shift();
       }
     }
-    if (crater && !state.crater && speed > 10) notify('Loose crater soil drains the battery faster.');
+    if (crater && !state.crater && speed > 10) notify('Loose crater soil drains the battery faster.', 'miss');
     state.crater = crater;
 
-    const parked = scan && speed < 16;
-    const site = parked ? state.sites.findIndex((point, index) => state.samples[index] < 1 && distance(state, point) < 33) : -1;
-    state.scanning = site !== -1;
-    state.charging = parked && distance(state, state.charger) < 37;
-    state.power = clamp(state.power + dt * (state.charging ? state.chargeRate : -(
+    state.zone = roverZone(state);
+    state.parked = !driving && speed < 16;
+    const site = state.zone?.site;
+    const docked = state.parked && state.zone?.kind === 'charger';
+    const scanning = state.parked && site !== undefined && state.samples[site] < 1;
+    const charging = docked && state.power < 100;
+    if (scanning && !state.scanning) notify('', 'scan');
+    if (charging && !state.charging) notify('Solar charger connected. Stay parked to recharge.', 'charge');
+    state.scanning = scanning;
+    state.power = clamp(state.power + dt * (docked ? state.chargeRate : -(
       .37 + speed / 137 * (crater ? 12 : 5.5) + (state.scanning ? 3.2 : 0)
     )), 0, 100);
+    state.charging = docked && state.power < 100;
+    if (charging && !state.charging) notify('Battery fully charged.', 'charge');
     if (state.scanning) {
       state.samples[site] = Math.min(1, state.samples[site] + dt / state.scanSeconds);
-      if (state.samples[site] === 1) notify('Sample ' + (site + 1) + ' logged. ' +
-        (state.samples.every(value => value === 1) ? 'Return to base and hold Scan to park.' : 'Head to another blue marker.'));
+      if (state.samples[site] === 1) {
+        state.scanning = false;
+        notify('Waypoint S' + (site + 1) + ' logged. ' +
+          (state.samples.every(value => value === 1) ? 'Return to base.' : 'Head to another blue ring.'), 'sample');
+      }
     }
-    const parkedAtBase = parked && distance(state, roverBase) < 36 && state.samples.every(value => value === 1);
+    const parkedAtBase = state.parked && state.zone?.kind === 'base' && state.samples.every(value => value === 1);
     if (state.power <= 0) state.outcome = 'The battery ran out. Try routing through the solar charger.';
     else if (state.time >= state.timeLimit) state.outcome = 'Survey time expired. Plan a shorter route back to base.';
     else if (parkedAtBase && state.power >= state.reserve) {
       finish(state, 'Survey complete. All ' + state.samples.length + ' samples are back at base.');
     }
     if (parkedAtBase && !state.parkedAtBase && state.power < state.reserve) {
-      notify('Samples returned. Recharge and park with at least ' + state.reserve + '% battery.');
+      notify('Samples returned. Recharge and park with at least ' + state.reserve + '% battery.', 'charge');
     }
     state.parkedAtBase = parkedAtBase;
   }
 
+  function roverHint(state) {
+    if (state.outcome) return state.won ? 'Survey log returned to base.' : 'Reset to try another route.';
+    const { kind, site } = state.zone ?? {};
+    if (kind === 'charger') {
+      if (!state.parked) return 'Release steering inside the gold ring to recharge.';
+      return state.charging ? 'Charging automatically. Drive away when you have enough power.' :
+        'Battery fully charged.';
+    }
+    if (kind === 'sample' && state.samples[site] < 1) {
+      const waypoint = 'S' + (site + 1);
+      return state.scanning ? 'Scanning ' + waypoint + '. Stay parked until it’s logged.' :
+        'Release steering inside ' + waypoint + ' to scan.';
+    }
+    if (state.samples.every(value => value === 1)) {
+      if (state.power < state.reserve) return 'Recharge before returning. This level needs ' + state.reserve + '% battery at base.';
+      return 'All waypoints logged. Park inside the green base ring.';
+    }
+    if (state.power < 25) return 'Battery low. Park inside the gold charging ring.';
+    return kind === 'sample' ? 'S' + (site + 1) + ' is logged. Head to another blue ring.' :
+      'Park inside any blue waypoint to scan it.';
+  }
+
   function roverDraw(state, { shade, circle, line, label, reducedMotion }) {
+    function marker(text, x, y, color) {
+      const size = clamp(10 * width / (shade.canvas.clientWidth || width), 16, 30);
+      shade.save();
+      shade.fillStyle = color;
+      shade.font = '700 ' + size + 'px Segoe UI, sans-serif';
+      shade.textAlign = 'center';
+      shade.fillText(text, x, y);
+      shade.restore();
+    }
     const dust = shade.createLinearGradient(0, 0, width, height);
     dust.addColorStop(0, '#522f32');
     dust.addColorStop(.63, '#935344');
@@ -104,29 +154,36 @@ function createArcadeMissions({ width, height, clamp, magnitude }) {
       if (radius > 65) label('CRATER', x - 26, y + 5, '#f0b39a');
     }
     if (state.trail.length > 1) line(state.trail, '#d994779b', 2);
-    const pads = [[roverBase, 'BASE', mint], [state.charger, 'CHARGE', orange]];
-    for (const [[x, y], name, color] of pads) {
+    const pads = [[roverBase, 'BASE', mint, 'base'], [state.charger, 'CHARGE', orange, 'charger']];
+    for (const [[x, y], name, color, zone] of pads) {
+      const radius = roverRadius[zone];
+      circle(x, y, radius, zone === 'base' ? '#254b49' : '#573b3e');
+      shade.beginPath();
+      shade.arc(x, y, radius, 0, Math.PI * 2);
       shade.strokeStyle = color;
-      shade.lineWidth = 2;
-      shade.strokeRect(x - 29, y - 29, 58, 58);
-      label(name, x - (name.length * 3.9), y - 36, color);
+      shade.lineWidth = state.zone?.kind === zone ? 4 : 2.5;
+      shade.stroke();
+      marker(name, x, y - radius - 8, color);
     }
     state.sites.forEach(([x, y], index) => {
       const progress = state.samples[index];
-      circle(x, y, 30, progress === 1 ? '#395655' : '#574957');
+      const logged = progress === 1;
+      const radius = roverRadius.sample;
+      circle(x, y, radius, logged ? '#264f48' : '#283f59');
       shade.beginPath();
-      shade.arc(x, y, 27, -Math.PI / 2, Math.PI * 1.5);
-      shade.strokeStyle = '#9bb8d4';
-      shade.lineWidth = 2;
+      shade.arc(x, y, radius, 0, Math.PI * 2);
+      shade.strokeStyle = logged ? mint : '#a6cdef';
+      shade.lineWidth = state.zone?.site === index ? 4 : 2.5;
       shade.stroke();
-      if (progress > 0) {
+      if (progress > 0 && !logged) {
         shade.beginPath();
-        shade.arc(x, y, 27, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * progress);
+        shade.arc(x, y, radius - 5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * progress);
         shade.strokeStyle = mint;
         shade.lineWidth = 5;
         shade.stroke();
       }
-      label('S' + (index + 1), x - 9, y + 5, '#ecf2fb');
+      marker('S' + (index + 1), x, logged ? y - 2 : y + 7, '#ecf2fb');
+      if (logged) line([[x - 6, y + 9], [x - 1, y + 14], [x + 8, y + 5]], mint, 2.5);
     });
     if (state.scanning || state.charging) {
       const radius = reducedMotion ? 26 : 23 + Math.sin(state.time * 13) * 4;
@@ -189,14 +246,17 @@ function createArcadeMissions({ width, height, clamp, magnitude }) {
   function solarStep(state, input, dt, notify) {
     const conditions = orbitalConditions(state);
     if (conditions.contact !== state.contact) {
-      notify(conditions.contact ? 'Ground contact open. Hold Transmit to send data.' : 'Contact closed. Prepare power for the next pass.');
+      notify(conditions.contact ? 'Ground contact open. Hold Transmit to send data.' : 'Contact closed. Prepare power for the next pass.',
+        conditions.contact ? 'contact' : 'contactEnd');
     }
     Object.assign(state, conditions);
     const steering = axis(input, 'right', 'left');
     state.angle = clamp(state.angle + steering * state.steering * dt, -88, 88);
     state.alignment = Math.max(0, Math.cos((state.angle - state.sunAngle) * Math.PI / 180)) ** 4;
     state.saving = input.has('up');
-    state.sending = state.data < 100 && !state.saving && state.contact && input.has('down');
+    const sending = state.data < 100 && !state.saving && state.contact && input.has('down');
+    if (sending && !state.sending) notify('', 'transmit');
+    state.sending = sending;
     const charge = state.light ? state.charge * state.alignment : 0;
     const drain = (state.saving ? .65 : state.idle) + (state.sending ? state.transmit : 0) + Math.abs(steering) * .5;
     state.power = clamp(state.power + (charge - drain) * dt, 0, 100);
@@ -393,9 +453,9 @@ function createArcadeMissions({ width, height, clamp, magnitude }) {
           state.outcome = 'All pulses used. Line up the next receiver before transmitting.';
         } else if (reached) {
           loadRelayStage(state, state.stage + 1);
-          notify('Receiver connected. A new mirror array is ready.');
+          notify('Receiver connected. A new mirror array is ready.', 'receiver');
         } else {
-          notify('The signal missed the receiver. Rotate a mirror and try again.');
+          notify('The signal missed the receiver. Rotate a mirror and try again.', 'miss');
         }
       }
     } else {
@@ -405,11 +465,12 @@ function createArcadeMissions({ width, height, clamp, magnitude }) {
         const mirror = state.mirrors[state.selected];
         mirror[2] = 1 - mirror[2];
         state.guide = relayTrace(state);
+        notify('', 'rotate');
       }
       if (pressed('brake')) {
         state.pulses--;
         state.pulse = { ...state.guide, progress: 0 };
-        notify('Pulse in transit.');
+        notify('Pulse in transit.', 'pulse');
       }
     }
     state.held = input;
@@ -465,15 +526,17 @@ function createArcadeMissions({ width, height, clamp, magnitude }) {
     rover: {
       copy: {
         title: 'Mars Rover Survey',
-        objective: 'Map three samples, recharge at the solar pad, and return to base before the battery runs out.',
-        up: 'Up', down: 'Down', brake: 'Scan',
-        ready: 'Hold Scan on a blue sample ring, at the gold charging pad, or to park back at base. Craters cost extra power.',
-        keys: 'Arrow keys or WASD drive. Hold Space or Scan to stop and use the site beneath the rover.',
+        objective: 'Log each blue waypoint, recharge at the gold solar pad, then return to the green base.',
+        up: 'Up', down: 'Down', brake: 'Brake',
+        ready: 'Release steering inside a ring to park. Scanning and charging start automatically.',
+        keys: 'Arrow keys or WASD drive. Space or Brake stops the rover faster. Craters cost extra power.',
       },
-      start: roverStart, step: roverStep, draw: roverDraw,
+      start: roverStart, step: roverStep, draw: roverDraw, surveyHint: roverHint,
       readouts: state => [
         ['Samples', state.samples.filter(value => value === 1).length + '/' + state.samples.length], ['Battery', percent(state.power)],
-        ['Rover', state.charging ? 'Charging' : state.scanning ? 'Scanning' : state.crater ? 'Crater' : 'Ready'], ['Time', remaining(state)],
+        ['Rover', state.charging ? 'Charging' : state.scanning ? 'Scanning' :
+          state.parked && state.zone?.kind === 'charger' ? 'Charged' : state.crater ? 'Crater' :
+            state.parked ? 'Parked' : 'Driving'], ['Time', remaining(state)],
       ],
     },
     solar: {
